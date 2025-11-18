@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Clock, Users, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
@@ -9,6 +9,7 @@ interface WaitingPageProps {
 
 export function WaitingPage({ eventId, onResultsReady }: WaitingPageProps) {
   const [participantCount, setParticipantCount] = useState(0);
+  const isProcessingRef = useRef(false);
 
   useEffect(() => {
     loadParticipantCount();
@@ -34,9 +35,9 @@ export function WaitingPage({ eventId, onResultsReady }: WaitingPageProps) {
       )
       .subscribe();
 
-    const participantInterval = setInterval(loadParticipantCount, 5000);
-    // より頻繁にチェック（1秒ごと）
-    const resultsInterval = setInterval(checkResultsVisibility, 1000);
+    // 500人同時接続対応：ポーリング間隔を調整
+    const participantInterval = setInterval(loadParticipantCount, 10000); // 5秒→10秒
+    const resultsInterval = setInterval(checkResultsVisibility, 3000); // 1秒→3秒
 
     return () => {
       subscription.unsubscribe();
@@ -46,29 +47,48 @@ export function WaitingPage({ eventId, onResultsReady }: WaitingPageProps) {
   }, [eventId, onResultsReady]);
 
   const checkResultsVisibility = async () => {
+    if (isProcessingRef.current) return;
+    
     try {
+      isProcessingRef.current = true;
       const { data: event, error } = await supabase
         .from('events')
         .select('results_visible')
         .eq('id', eventId)
         .single();
 
-      if (!error && event && event.results_visible) {
+      if (error) {
+        console.warn('Error checking results visibility:', error);
+        return;
+      }
+
+      if (event && event.results_visible) {
         onResultsReady();
       }
     } catch (err) {
       console.error('Error checking results visibility:', err);
+    } finally {
+      isProcessingRef.current = false;
     }
   };
 
   const loadParticipantCount = async () => {
-    const { count } = await supabase
-      .from('participants')
-      .select('*', { count: 'exact', head: true })
-      .eq('event_id', eventId);
+    try {
+      const { count, error } = await supabase
+        .from('participants')
+        .select('*', { count: 'exact', head: true })
+        .eq('event_id', eventId);
 
-    if (count !== null) {
-      setParticipantCount(count);
+      if (error) {
+        console.warn('Error loading participant count:', error);
+        return;
+      }
+
+      if (count !== null) {
+        setParticipantCount(count);
+      }
+    } catch (err) {
+      console.error('Error in loadParticipantCount:', err);
     }
   };
 

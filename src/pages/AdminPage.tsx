@@ -189,6 +189,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
     setEventName(event.name ?? '');
     setResultsVisible(event.results_visible ?? false);
 
+
     // 閾値の保存中でない場合、かつ保存直後（3秒以内）でない場合のみ更新
     const now = Date.now();
     const isRecentlySaved = now - saveTimestampRef.current < 3000; // 3秒以内
@@ -495,6 +496,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
           ? Math.max(0, Math.min(100, Number(eventRow.match_threshold)))
           : 85;
       setMatchThreshold(thresholdValue);
+
 
       await Promise.all([refreshAdminData(eventRow.id), loadEventStats(eventRow.id)]);
     } catch (err) {

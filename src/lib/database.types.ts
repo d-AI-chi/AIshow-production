@@ -20,6 +20,8 @@ export interface Database {
           match_threshold: number | null
           ends_at: string
           admin_code: string | null
+          groom_image_url: string | null
+          bride_image_url: string | null
         }
         Insert: {
           id?: string
@@ -30,6 +32,8 @@ export interface Database {
           created_at?: string
           ends_at: string
           admin_code?: string | null
+          groom_image_url?: string | null
+          bride_image_url?: string | null
         }
         Update: {
           id?: string
@@ -41,6 +45,8 @@ export interface Database {
           ends_at?: string
           match_threshold?: number | null
           admin_code?: string | null
+          groom_image_url?: string | null
+          bride_image_url?: string | null
         }
       }
       questions: {

@@ -409,37 +409,153 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-pink-50 to-red-50 flex items-center justify-center p-4">
-      <div className="max-w-md w-full">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4 relative overflow-hidden cyber-grid">
+      {/* 近未来的な背景要素 */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* グリッドパターン */}
+        <div className="absolute inset-0 opacity-20" style={{
+          backgroundImage: `
+            linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px)
+          `,
+          backgroundSize: '50px 50px'
+        }}></div>
+        
+        {/* ネオングロー効果 */}
+        <div className="absolute top-20 left-10 w-96 h-96 bg-cyan-500 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob"></div>
+        <div className="absolute top-40 right-10 w-96 h-96 bg-fuchsia-500 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+        <div className="absolute -bottom-20 left-1/2 w-96 h-96 bg-purple-500 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+        
+        {/* スキャンライン効果 */}
+        <div className="absolute inset-0 pointer-events-none" style={{
+          background: 'linear-gradient(transparent 50%, rgba(0, 255, 255, 0.03) 50%)',
+          backgroundSize: '100% 4px',
+          animation: 'scanline 8s linear infinite'
+        }}></div>
+      </div>
+      
+      <div className="max-w-md w-full relative z-10">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-rose-500 rounded-full mb-4 shadow-lg">
-            <Heart className="w-10 h-10 text-white fill-current" />
+          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6">
+            {/* 新郎の写真（デフォルト画像を使用） */}
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-2xl relative" style={{
+              border: '3px solid rgba(0, 255, 255, 0.6)',
+              boxShadow: '0 0 20px rgba(0, 255, 255, 0.4), inset 0 0 15px rgba(0, 255, 255, 0.1)'
+            }}>
+              <img
+                src="/groom-default.jpg"
+                alt="新郎"
+                className="w-full h-full object-cover"
+                style={{
+                  objectFit: 'cover',
+                  objectPosition: 'center',
+                }}
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const parent = target.parentElement;
+                  if (parent && !parent.querySelector('.placeholder')) {
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'placeholder w-full h-full bg-slate-700/50 flex items-center justify-center';
+                    placeholder.innerHTML = '<span class="text-cyan-400/50 text-xs">新郎</span>';
+                    parent.appendChild(placeholder);
+                  }
+                }}
+              />
+              <div className="absolute inset-0 rounded-full animate-pulse opacity-20" style={{
+                background: 'radial-gradient(circle, rgba(0, 255, 255, 0.5) 0%, transparent 70%)'
+              }}></div>
+            </div>
+            
+            {/* ハートマーク（小さく） */}
+            <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-purple-500 rounded-full shadow-2xl transform hover:scale-110 transition-transform duration-300 relative" style={{
+              boxShadow: '0 0 20px rgba(0, 255, 255, 0.5), 0 0 40px rgba(255, 0, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.2)'
+            }}>
+              <Heart className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-current drop-shadow-lg" />
+              <div className="absolute inset-0 rounded-full animate-ping opacity-20" style={{
+                background: 'radial-gradient(circle, rgba(0, 255, 255, 0.5) 0%, transparent 70%)'
+              }}></div>
+            </div>
+            
+            {/* 新婦の写真（デフォルト画像を使用） */}
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-2xl relative" style={{
+              border: '3px solid rgba(255, 0, 255, 0.6)',
+              boxShadow: '0 0 20px rgba(255, 0, 255, 0.4), inset 0 0 15px rgba(255, 0, 255, 0.1)'
+            }}>
+              <img
+                src="/bride-default.jpg"
+                alt="新婦"
+                className="w-full h-full object-cover"
+                style={{
+                  objectFit: 'cover',
+                  objectPosition: 'center',
+                }}
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const parent = target.parentElement;
+                  if (parent && !parent.querySelector('.placeholder')) {
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'placeholder w-full h-full bg-slate-700/50 flex items-center justify-center';
+                    placeholder.innerHTML = '<span class="text-fuchsia-400/50 text-xs">新婦</span>';
+                    parent.appendChild(placeholder);
+                  }
+                }}
+              />
+              <div className="absolute inset-0 rounded-full animate-pulse opacity-20" style={{
+                background: 'radial-gradient(circle, rgba(255, 0, 255, 0.5) 0%, transparent 70%)'
+              }}></div>
+            </div>
           </div>
-          <div className="mb-2">
-            <p className="text-xs sm:text-sm font-bold text-rose-500 mb-1 tracking-wider animate-pulse">
-              あいしょうしんだん
+          <div className="mb-4">
+            <p className="text-xs sm:text-sm font-bold mb-2 tracking-widest uppercase flex items-center justify-center gap-1" style={{
+              textShadow: '0 0 12px rgba(127, 249, 255, 0.7), 0 0 25px rgba(255, 125, 233, 0.5)',
+            }}>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-sky-200" style={{
+                textShadow: '0 0 12px rgba(103, 232, 249, 0.6), 0 0 25px rgba(103, 232, 249, 0.4)'
+              }}>あいしょう</span>
+              <span style={{ color: '#BF0D6E' }}>しんだん</span>
             </p>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-1">
-              AI-Show 診断
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mb-3" style={{
+              letterSpacing: '0.05em'
+            }}>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-blue-400" style={{
+                textShadow: '0 0 25px rgba(127, 249, 255, 0.7), 0 0 45px rgba(127, 249, 255, 0.4)'
+              }}>
+                AI-Show
+              </span>{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-300 via-pink-300 to-rose-400" style={{
+                textShadow: '0 0 25px rgba(255, 125, 233, 0.7), 0 0 45px rgba(255, 125, 233, 0.4)'
+              }}>
+                診断
+              </span>
           </h1>
-            <p className="text-sm sm:text-base md:text-lg text-gray-600 font-medium">
-              〜最も価値観が似ているペアは？〜
-          </p>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl p-4 sm:p-6 md:p-8">
-          <form onSubmit={handleJoin} className="space-y-4 sm:space-y-6">
+        <div className="glass-morphism rounded-3xl p-6 sm:p-8 md:p-10 relative overflow-hidden" style={{
+          background: 'rgba(15, 23, 42, 0.7)',
+          backdropFilter: 'blur(20px)',
+          border: '1px solid rgba(0, 255, 255, 0.2)',
+          boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 255, 255, 0.1)'
+        }}>
+          <form onSubmit={handleJoin} className="space-y-5 sm:space-y-6">
             <div>
-              <label htmlFor="accessCode" className="block text-sm font-medium text-gray-700 mb-2">
-                イベントコード <span className="text-red-500">*</span>
+              <label htmlFor="accessCode" className="block text-sm font-semibold text-cyan-300 mb-2" style={{
+                textShadow: '0 0 5px rgba(0, 255, 255, 0.5)'
+              }}>
+                イベントコード <span className="text-fuchsia-400">*</span>
               </label>
               <input
                 type="text"
                 id="accessCode"
                 value={accessCode}
                 onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all font-mono"
+                className="w-full px-4 py-3 border-2 rounded-xl font-mono transition-all bg-slate-800/50 backdrop-blur-sm text-cyan-100 placeholder-cyan-500/50 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"
+                style={{
+                  borderColor: 'rgba(0, 255, 255, 0.3)',
+                  boxShadow: '0 0 10px rgba(0, 255, 255, 0.1), inset 0 0 10px rgba(0, 255, 255, 0.05)'
+                }}
                 placeholder="例: ABC12345"
                 autoComplete="off"
                 required
@@ -447,26 +563,49 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
             </div>
 
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                お名前（ニックネーム可） <span className="text-red-500">*</span>
+              <label htmlFor="name" className="block text-sm font-semibold text-cyan-300 mb-2" style={{
+                textShadow: '0 0 5px rgba(0, 255, 255, 0.5)'
+              }}>
+                お名前（ニックネーム可） <span className="text-fuchsia-400">*</span>
               </label>
               <input
                 type="text"
                 id="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-3 border-2 rounded-xl transition-all bg-slate-800/50 backdrop-blur-sm text-cyan-100 placeholder-cyan-500/50 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"
+                style={{
+                  borderColor: 'rgba(0, 255, 255, 0.3)',
+                  boxShadow: '0 0 10px rgba(0, 255, 255, 0.1), inset 0 0 10px rgba(0, 255, 255, 0.05)'
+                }}
                 placeholder="例: たろう"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                性別 <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold text-cyan-300 mb-2" style={{
+                textShadow: '0 0 5px rgba(0, 255, 255, 0.5)'
+              }}>
+                性別（マッチング結果の公開時には表示されません） <span className="text-fuchsia-400">*</span>
               </label>
               <div className="grid grid-cols-3 gap-3">
-                <label className="flex items-center justify-center px-4 py-3 border-2 rounded-lg cursor-pointer transition-all hover:bg-rose-50 hover:border-rose-400">
+                <label className={`flex items-center justify-center px-4 py-3 border-2 rounded-xl cursor-pointer transition-all shadow-sm hover:shadow-lg relative overflow-hidden ${gender === 'male' ? 'border-cyan-400 bg-cyan-500/20' : 'border-cyan-500/30 bg-slate-800/30'}`}
+                  style={gender === 'male' ? {
+                    boxShadow: '0 0 15px rgba(0, 255, 255, 0.4), inset 0 0 10px rgba(0, 255, 255, 0.1)'
+                  } : {
+                    boxShadow: '0 0 5px rgba(0, 255, 255, 0.2)'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (gender !== 'male') {
+                      e.currentTarget.style.boxShadow = '0 0 10px rgba(0, 255, 255, 0.3)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (gender !== 'male') {
+                      e.currentTarget.style.boxShadow = '0 0 5px rgba(0, 255, 255, 0.2)';
+                    }
+                  }}>
                   <input
                     type="radio"
                     name="gender"
@@ -475,11 +614,29 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
                     onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other')}
                     className="sr-only"
                   />
-                  <span className={`text-sm font-medium ${gender === 'male' ? 'text-rose-600' : 'text-gray-600'}`}>
+                  <span className={`text-sm font-semibold ${gender === 'male' ? 'text-cyan-300' : 'text-cyan-400/70'}`}
+                    style={gender === 'male' ? {
+                      textShadow: '0 0 10px rgba(0, 255, 255, 0.8)'
+                    } : {}}>
                     男
                   </span>
                 </label>
-                <label className="flex items-center justify-center px-4 py-3 border-2 rounded-lg cursor-pointer transition-all hover:bg-rose-50 hover:border-rose-400">
+                <label className={`flex items-center justify-center px-4 py-3 border-2 rounded-xl cursor-pointer transition-all shadow-sm hover:shadow-lg relative overflow-hidden ${gender === 'female' ? 'border-fuchsia-400 bg-fuchsia-500/20' : 'border-fuchsia-500/30 bg-slate-800/30'}`}
+                  style={gender === 'female' ? {
+                    boxShadow: '0 0 15px rgba(255, 0, 255, 0.4), inset 0 0 10px rgba(255, 0, 255, 0.1)'
+                  } : {
+                    boxShadow: '0 0 5px rgba(255, 0, 255, 0.2)'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (gender !== 'female') {
+                      e.currentTarget.style.boxShadow = '0 0 10px rgba(255, 0, 255, 0.3)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (gender !== 'female') {
+                      e.currentTarget.style.boxShadow = '0 0 5px rgba(255, 0, 255, 0.2)';
+                    }
+                  }}>
                   <input
                     type="radio"
                     name="gender"
@@ -488,11 +645,29 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
                     onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other')}
                     className="sr-only"
                   />
-                  <span className={`text-sm font-medium ${gender === 'female' ? 'text-rose-600' : 'text-gray-600'}`}>
+                  <span className={`text-sm font-semibold ${gender === 'female' ? 'text-fuchsia-300' : 'text-fuchsia-400/70'}`}
+                    style={gender === 'female' ? {
+                      textShadow: '0 0 10px rgba(255, 0, 255, 0.8)'
+                    } : {}}>
                     女
                   </span>
                 </label>
-                <label className="flex items-center justify-center px-4 py-3 border-2 rounded-lg cursor-pointer transition-all hover:bg-rose-50 hover:border-rose-400">
+                <label className={`flex items-center justify-center px-4 py-3 border-2 rounded-xl cursor-pointer transition-all shadow-sm hover:shadow-lg relative overflow-hidden ${gender === 'other' ? 'border-purple-400 bg-purple-500/20' : 'border-purple-500/30 bg-slate-800/30'}`}
+                  style={gender === 'other' ? {
+                    boxShadow: '0 0 15px rgba(168, 85, 247, 0.4), inset 0 0 10px rgba(168, 85, 247, 0.1)'
+                  } : {
+                    boxShadow: '0 0 5px rgba(168, 85, 247, 0.2)'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (gender !== 'other') {
+                      e.currentTarget.style.boxShadow = '0 0 10px rgba(168, 85, 247, 0.3)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (gender !== 'other') {
+                      e.currentTarget.style.boxShadow = '0 0 5px rgba(168, 85, 247, 0.2)';
+                    }
+                  }}>
                   <input
                     type="radio"
                     name="gender"
@@ -501,23 +676,42 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
                     onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other')}
                     className="sr-only"
                   />
-                  <span className={`text-sm font-medium ${gender === 'other' ? 'text-rose-600' : 'text-gray-600'}`}>
-                    その他
+                  <span className={`text-sm font-semibold ${gender === 'other' ? 'text-purple-300' : 'text-purple-400/70'}`}
+                    style={gender === 'other' ? {
+                      textShadow: '0 0 10px rgba(168, 85, 247, 0.8)'
+                    } : {}}>
+                    無回答
                   </span>
                 </label>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-cyan-300 mb-2" style={{
+                textShadow: '0 0 5px rgba(0, 255, 255, 0.5)'
+              }}>
                 プロフィール画像（任意）
               </label>
 
               {!previewUrl ? (
-                <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-rose-400 hover:bg-rose-50 transition-all">
-                  <Upload className="w-12 h-12 text-gray-400 mb-2" />
-                  <span className="text-sm text-gray-600">画像をアップロード</span>
-                  <span className="text-xs text-gray-500 mt-1">最大5MB</span>
+                <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-xl cursor-pointer transition-all relative overflow-hidden group" 
+                  style={{
+                    borderColor: 'rgba(0, 255, 255, 0.3)',
+                    background: 'rgba(15, 23, 42, 0.3)',
+                    boxShadow: '0 0 10px rgba(0, 255, 255, 0.1)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(0, 255, 255, 0.6)';
+                    e.currentTarget.style.boxShadow = '0 0 20px rgba(0, 255, 255, 0.3)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(0, 255, 255, 0.3)';
+                    e.currentTarget.style.boxShadow = '0 0 10px rgba(0, 255, 255, 0.1)';
+                  }}>
+                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/20 to-cyan-500/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                  <Upload className="w-12 h-12 text-cyan-400 mb-2 relative z-10" style={{ filter: 'drop-shadow(0 0 5px rgba(0, 255, 255, 0.5))' }} />
+                  <span className="text-sm text-cyan-300 relative z-10" style={{ textShadow: '0 0 5px rgba(0, 255, 255, 0.3)' }}>画像をアップロード</span>
+                  <span className="text-xs text-cyan-400/70 mt-1 relative z-10">最大5MB</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -527,18 +721,29 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
                 </label>
               ) : isEditingImage ? (
                 <div className="space-y-4">
-                  <div className="bg-gray-50 rounded-xl p-4">
-                    <p className="text-sm text-gray-600 text-center mb-4">
+                  <div className="rounded-xl p-4 relative overflow-hidden" style={{
+                    background: 'rgba(15, 23, 42, 0.5)',
+                    border: '1px solid rgba(0, 255, 255, 0.2)',
+                    boxShadow: '0 0 20px rgba(0, 255, 255, 0.1), inset 0 0 20px rgba(0, 255, 255, 0.05)'
+                  }}>
+                    <p className="text-sm text-cyan-200 text-center mb-4" style={{
+                      textShadow: '0 0 5px rgba(0, 255, 255, 0.3)'
+                    }}>
                       ズームと位置を調整して画像の表示範囲を決めてください
                       <br />
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-cyan-400/70">
                         💡 1本指でドラッグ、2本指でピンチズーム
                       </span>
                     </p>
                     <div 
                       ref={containerRef}
-                      className="relative mx-auto bg-white rounded-full shadow-2xl cursor-move touch-none" 
-                      style={{ width: 'min(300px, 80vw)', height: 'min(300px, 80vw)' }}
+                      className="relative mx-auto rounded-full shadow-2xl cursor-move touch-none" 
+                      style={{ 
+                        width: 'min(300px, 80vw)', 
+                        height: 'min(300px, 80vw)',
+                        background: 'rgba(0, 0, 0, 0.3)',
+                        boxShadow: '0 0 30px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.1)'
+                      }}
                       onMouseDown={handleMouseDown}
                       onMouseMove={handleMouseMove}
                       onMouseUp={handleMouseUp}
@@ -552,10 +757,15 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
                         className="w-full h-full rounded-full"
                         style={{ display: 'block' }}
                       />
-                      <div className="absolute inset-0 pointer-events-none rounded-full border-4 border-rose-500 shadow-inner" />
+                      <div className="absolute inset-0 pointer-events-none rounded-full border-4 shadow-inner" style={{
+                        borderColor: 'rgba(0, 255, 255, 0.6)',
+                        boxShadow: 'inset 0 0 20px rgba(0, 255, 255, 0.3)'
+                      }} />
                     </div>
                     <div className="mt-6 px-4">
-                      <label className="block text-sm font-medium text-gray-700 mb-3 text-center">
+                      <label className="block text-sm font-semibold text-cyan-300 mb-3 text-center" style={{
+                        textShadow: '0 0 5px rgba(0, 255, 255, 0.5)'
+                      }}>
                         ズーム: {Math.round(imageZoom * 100)}%
                       </label>
                       <input
@@ -565,18 +775,19 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
                         step="0.05"
                         value={imageZoom}
                         onChange={(e) => setImageZoom(Number(e.target.value))}
-                        className="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-rose-500 touch-pan-y"
+                        className="w-full h-3 rounded-lg appearance-none cursor-pointer touch-pan-y"
                         style={{
-                          background: `linear-gradient(to right, #f43f5e 0%, #f43f5e ${((imageZoom - 0.5) / 2.5) * 100}%, #e5e7eb ${((imageZoom - 0.5) / 2.5) * 100}%, #e5e7eb 100%)`
+                          background: `linear-gradient(to right, rgba(0, 255, 255, 0.8) 0%, rgba(0, 255, 255, 0.8) ${((imageZoom - 0.5) / 2.5) * 100}%, rgba(0, 255, 255, 0.2) ${((imageZoom - 0.5) / 2.5) * 100}%, rgba(0, 255, 255, 0.2) 100%)`,
+                          boxShadow: '0 0 10px rgba(0, 255, 255, 0.3)'
                         }}
                       />
-                      <div className="flex justify-between text-xs text-gray-500 mt-2">
+                      <div className="flex justify-between text-xs text-cyan-400/70 mt-2">
                         <span>50%</span>
                         <span>100%</span>
                         <span>200%</span>
                         <span>300%</span>
                       </div>
-                      <p className="text-xs text-gray-400 text-center mt-2">
+                      <p className="text-xs text-cyan-400/60 text-center mt-2">
                         💡 スライダーを動かすか、画像を2本指でピンチしてズームできます
                       </p>
                     </div>
@@ -585,9 +796,25 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
                     <button
                       type="button"
                       onClick={handleConfirmImage}
-                      className="px-6 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-lg font-medium transition-colors shadow-lg"
+                      className="px-6 py-3 text-white rounded-xl font-semibold transition-all relative overflow-hidden group"
+                      style={{
+                        background: 'linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2))',
+                        border: '2px solid rgba(0, 255, 255, 0.5)',
+                        boxShadow: '0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.1)'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.boxShadow = '0 0 25px rgba(0, 255, 255, 0.5), 0 0 40px rgba(255, 0, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.2)';
+                        e.currentTarget.style.transform = 'scale(1.05)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow = '0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.1)';
+                        e.currentTarget.style.transform = 'scale(1)';
+                      }}
                     >
-                      この画像で決定
+                      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/50 to-cyan-500/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                      <span className="relative z-10" style={{ textShadow: '0 0 10px rgba(0, 255, 255, 0.5)' }}>
+                        この画像で決定
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -596,7 +823,20 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
                         setImageZoom(1.0);
                         setImageOffset({ x: 0, y: 0 });
                       }}
-                      className="px-6 py-3 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg font-medium transition-colors"
+                      className="px-6 py-3 text-gray-300 rounded-xl font-semibold transition-all relative overflow-hidden"
+                      style={{
+                        background: 'rgba(100, 116, 139, 0.2)',
+                        border: '2px solid rgba(100, 116, 139, 0.4)',
+                        boxShadow: '0 0 10px rgba(100, 116, 139, 0.2)'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.boxShadow = '0 0 15px rgba(100, 116, 139, 0.4)';
+                        e.currentTarget.style.borderColor = 'rgba(100, 116, 139, 0.6)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow = '0 0 10px rgba(100, 116, 139, 0.2)';
+                        e.currentTarget.style.borderColor = 'rgba(100, 116, 139, 0.4)';
+                      }}
                     >
                       キャンセル
                     </button>
@@ -605,7 +845,10 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
               ) : (
                 <div className="flex flex-col items-center space-y-3">
                   <div className="relative w-32 h-32">
-                    <div className="absolute inset-0 rounded-full overflow-hidden border-4 border-rose-500 shadow-lg">
+                    <div className="absolute inset-0 rounded-full overflow-hidden shadow-lg" style={{
+                      border: '4px solid rgba(0, 255, 255, 0.6)',
+                      boxShadow: '0 0 20px rgba(0, 255, 255, 0.4), inset 0 0 20px rgba(0, 255, 255, 0.1)'
+                    }}>
                   <img
                     src={previewUrl}
                     alt="プロフィール画像"
@@ -617,16 +860,42 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
                     <button
                       type="button"
                       onClick={() => setIsEditingImage(true)}
-                      className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors"
+                      className="px-4 py-2 text-cyan-300 rounded-xl text-sm font-semibold transition-all relative overflow-hidden"
+                      style={{
+                        background: 'rgba(0, 255, 255, 0.1)',
+                        border: '2px solid rgba(0, 255, 255, 0.4)',
+                        boxShadow: '0 0 10px rgba(0, 255, 255, 0.2)'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.boxShadow = '0 0 15px rgba(0, 255, 255, 0.4)';
+                        e.currentTarget.style.borderColor = 'rgba(0, 255, 255, 0.6)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow = '0 0 10px rgba(0, 255, 255, 0.2)';
+                        e.currentTarget.style.borderColor = 'rgba(0, 255, 255, 0.4)';
+                      }}
                     >
-                      編集
+                      <span style={{ textShadow: '0 0 5px rgba(0, 255, 255, 0.5)' }}>編集</span>
                     </button>
                   <button
                     type="button"
                     onClick={handleRemoveImage}
-                      className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition-colors"
+                      className="px-4 py-2 text-red-300 rounded-xl text-sm font-semibold transition-all relative overflow-hidden"
+                      style={{
+                        background: 'rgba(239, 68, 68, 0.1)',
+                        border: '2px solid rgba(239, 68, 68, 0.4)',
+                        boxShadow: '0 0 10px rgba(239, 68, 68, 0.2)'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.boxShadow = '0 0 15px rgba(239, 68, 68, 0.4)';
+                        e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.6)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.2)';
+                        e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+                      }}
                   >
-                      削除
+                      <span style={{ textShadow: '0 0 5px rgba(239, 68, 68, 0.5)' }}>削除</span>
                   </button>
                   </div>
                 </div>
@@ -634,18 +903,40 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              <div className="px-4 py-3 rounded-xl text-sm relative overflow-hidden" style={{
+                background: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                boxShadow: '0 0 15px rgba(239, 68, 68, 0.2), inset 0 0 10px rgba(239, 68, 68, 0.1)'
+              }}>
+                <span className="text-red-300 relative z-10" style={{ textShadow: '0 0 5px rgba(239, 68, 68, 0.5)' }}>
                 {error}
+                </span>
               </div>
             )}
 
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-rose-500 hover:bg-rose-600 text-white font-medium py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full text-white font-bold py-4 px-6 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 relative overflow-hidden group"
+              style={{
+                background: 'linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2))',
+                border: '2px solid rgba(0, 255, 255, 0.5)',
+                boxShadow: '0 0 20px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.1)'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.boxShadow = '0 0 30px rgba(0, 255, 255, 0.6), 0 0 50px rgba(255, 0, 255, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.2)';
+                e.currentTarget.style.transform = 'scale(1.02)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.boxShadow = '0 0 20px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.1)';
+                e.currentTarget.style.transform = 'scale(1)';
+              }}
             >
-              <Users className="w-5 h-5" />
+              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/50 to-cyan-500/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+              <Users className="w-5 h-5 relative z-10" style={{ filter: 'drop-shadow(0 0 5px rgba(0, 255, 255, 0.8))' }} />
+              <span className="relative z-10" style={{ textShadow: '0 0 10px rgba(0, 255, 255, 0.5)' }}>
               {isLoading ? '参加中...' : 'イベントに参加'}
+              </span>
             </button>
           </form>
 
@@ -653,7 +944,19 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
             <button
               type="button"
               onClick={() => setShowAdminModal(true)}
-              className="text-sm text-gray-500 hover:text-rose-500 underline transition-colors"
+              className="text-sm font-semibold transition-all relative"
+              style={{
+                color: 'rgba(0, 255, 255, 0.8)',
+                textShadow: '0 0 5px rgba(0, 255, 255, 0.5)'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = 'rgba(0, 255, 255, 1)';
+                e.currentTarget.style.textShadow = '0 0 10px rgba(0, 255, 255, 0.8)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = 'rgba(0, 255, 255, 0.8)';
+                e.currentTarget.style.textShadow = '0 0 5px rgba(0, 255, 255, 0.5)';
+              }}
             >
               管理者の方はこちら
             </button>
@@ -663,60 +966,116 @@ export function LandingPage({ onJoinEvent, onOpenAdmin }: LandingPageProps) {
 
       {/* 管理者コード入力モーダル */}
       {showAdminModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-md w-full">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4">
-              管理者コードを入力
-            </h2>
-            <p className="text-sm text-gray-600 mb-6">
-              管理者ページにアクセスするには、管理者コードが必要です。
-            </p>
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="adminCode" className="block text-sm font-medium text-gray-700 mb-2">
-                  管理者コード
-                </label>
-                <input
-                  type="text"
-                  id="adminCode"
-                  value={adminCodeInput}
-                  onChange={(e) => {
-                    setAdminCodeInput(e.target.value);
-                    setAdminError('');
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      handleAdminCodeSubmit();
-                    }
-                  }}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all font-mono"
-                  placeholder="管理者コードを入力"
-                  autoFocus
-                />
-              </div>
-              {adminError && (
-                <p className="text-sm text-red-600">{adminError}</p>
-              )}
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAdminModal(false);
-                    setAdminCodeInput('');
-                    setAdminError('');
-                  }}
-                  className="flex-1 px-4 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-                >
-                  キャンセル
-                </button>
-                <button
-                  type="button"
-                  onClick={handleAdminCodeSubmit}
-                  disabled={isCheckingAdminCode || !adminCodeInput.trim()}
-                  className="flex-1 px-4 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-lg font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {isCheckingAdminCode ? '確認中...' : '送信'}
-                </button>
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50" style={{
+          background: 'rgba(0, 0, 0, 0.8)'
+        }}>
+          <div className="rounded-3xl p-6 sm:p-8 max-w-md w-full relative overflow-hidden" style={{
+            background: 'rgba(15, 23, 42, 0.9)',
+            backdropFilter: 'blur(20px)',
+            border: '2px solid rgba(0, 255, 255, 0.3)',
+            boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.7), inset 0 0 30px rgba(0, 255, 255, 0.1)'
+          }}>
+            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-fuchsia-500/10 to-purple-500/10 opacity-50"></div>
+            <div className="relative z-10">
+              <h2 className="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-300 mb-4" style={{
+                textShadow: '0 0 20px rgba(0, 255, 255, 0.3)',
+                letterSpacing: '0.05em'
+              }}>
+                管理者コードを入力
+              </h2>
+              <p className="text-sm text-cyan-200 mb-6" style={{
+                textShadow: '0 0 5px rgba(0, 255, 255, 0.3)'
+              }}>
+                管理者ページにアクセスするには、管理者コードが必要です。
+              </p>
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="adminCode" className="block text-sm font-semibold text-cyan-300 mb-2" style={{
+                    textShadow: '0 0 5px rgba(0, 255, 255, 0.5)'
+                  }}>
+                    管理者コード
+                  </label>
+                  <input
+                    type="text"
+                    id="adminCode"
+                    value={adminCodeInput}
+                    onChange={(e) => {
+                      setAdminCodeInput(e.target.value);
+                      setAdminError('');
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleAdminCodeSubmit();
+                      }
+                    }}
+                    className="w-full px-4 py-3 border-2 rounded-xl font-mono transition-all bg-slate-800/50 backdrop-blur-sm text-cyan-100 placeholder-cyan-500/50 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400"
+                    style={{
+                      borderColor: 'rgba(0, 255, 255, 0.3)',
+                      boxShadow: '0 0 10px rgba(0, 255, 255, 0.1), inset 0 0 10px rgba(0, 255, 255, 0.05)'
+                    }}
+                    placeholder="管理者コードを入力"
+                    autoFocus
+                  />
+                </div>
+                {adminError && (
+                  <p className="text-sm text-red-300 px-3 py-2 rounded-lg" style={{
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    textShadow: '0 0 5px rgba(239, 68, 68, 0.5)'
+                  }}>{adminError}</p>
+                )}
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAdminModal(false);
+                      setAdminCodeInput('');
+                      setAdminError('');
+                    }}
+                    className="flex-1 px-4 py-3 text-gray-300 rounded-xl font-semibold transition-all relative overflow-hidden"
+                    style={{
+                      background: 'rgba(100, 116, 139, 0.2)',
+                      border: '2px solid rgba(100, 116, 139, 0.4)',
+                      boxShadow: '0 0 10px rgba(100, 116, 139, 0.2)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.boxShadow = '0 0 15px rgba(100, 116, 139, 0.4)';
+                      e.currentTarget.style.borderColor = 'rgba(100, 116, 139, 0.6)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.boxShadow = '0 0 10px rgba(100, 116, 139, 0.2)';
+                      e.currentTarget.style.borderColor = 'rgba(100, 116, 139, 0.4)';
+                    }}
+                  >
+                    キャンセル
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAdminCodeSubmit}
+                    disabled={isCheckingAdminCode || !adminCodeInput.trim()}
+                    className="flex-1 px-4 py-3 text-white rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed relative overflow-hidden group"
+                    style={{
+                      background: 'linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2))',
+                      border: '2px solid rgba(0, 255, 255, 0.5)',
+                      boxShadow: '0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.1)'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isCheckingAdminCode && adminCodeInput.trim()) {
+                        e.currentTarget.style.boxShadow = '0 0 25px rgba(0, 255, 255, 0.5), 0 0 40px rgba(255, 0, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.2)';
+                        e.currentTarget.style.transform = 'scale(1.05)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.boxShadow = '0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.1)';
+                      e.currentTarget.style.transform = 'scale(1)';
+                    }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/50 to-cyan-500/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                    <span className="relative z-10" style={{ textShadow: '0 0 10px rgba(0, 255, 255, 0.5)' }}>
+                      {isCheckingAdminCode ? '確認中...' : '送信'}
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
