@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { Heart, Trophy, Sparkles } from 'lucide-react';
+import { Trophy, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 interface MatchPair {
@@ -555,8 +555,8 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
           : 'bubbleSlideInFromRight 0.6s ease-out forwards';
 
         const slideOutAnimation = notification.fromSide === 'left'
-          ? 'bubbleSlideOutToRight 0.6s ease-out forwards'
-          : 'bubbleSlideOutToLeft 0.6s ease-out forwards';
+          ? 'bubbleSlideOutToLeft 0.6s ease-out forwards'
+          : 'bubbleSlideOutToRight 0.6s ease-out forwards';
 
         const animation = notification.isExiting ? slideOutAnimation : slideInAnimation;
 
@@ -640,7 +640,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* ヘッダー */}
-        <div className="text-center mb-4 flex-shrink-0">
+        <div className="text-center mb-4 flex-shrink-0 mt-12">
           <div className="flex items-center justify-center gap-4 sm:gap-6 mb-2">
             {/* 新郎の写真（デフォルト画像を使用） */}
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-2xl relative" style={{
@@ -799,212 +799,136 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-6 sm:gap-8 lg:gap-10 max-w-5xl mx-auto px-4">
-            {matchPairs.map((pair, index) => (
-              <div
-                key={`${pair.participantId}-${pair.matchedParticipantId}`}
-                className="relative w-full group"
-                style={{
-                  animation: `fadeInUp 0.6s ease-out ${index * 0.1}s both`
-                }}
-              >
-                {/* グラスモーフィズム背景 */}
-                <div
-                  className="relative rounded-3xl overflow-hidden backdrop-blur-xl transition-all duration-500"
-                  style={{
-                    background: pair.isTopScore
-                      ? 'linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 140, 0, 0.15) 100%)'
-                      : 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-                    border: pair.isTopScore
-                      ? '2px solid rgba(255, 215, 0, 0.4)'
-                      : '1px solid rgba(255, 255, 255, 0.2)',
-                    boxShadow: pair.isTopScore
-                      ? '0 20px 60px rgba(255, 215, 0, 0.3), 0 0 40px rgba(255, 140, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
-                      : '0 20px 60px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
-                  }}
-                >
-                  {/* 光沢効果 */}
-                  <div
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{
-                      background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%)'
-                    }}
-                  />
+          <div className="flex-1 overflow-y-auto min-h-0 -mx-6 px-6 relative z-20 custom-scrollbar">
+            <div className="flex flex-col items-center gap-8 pb-20 max-w-6xl mx-auto">
 
-                  <div className="relative z-10 p-4 sm:p-6 md:p-8 lg:p-12">
-                    {pair.isTopScore && (
-                      <div className="text-center mb-4 sm:mb-6">
-                        <div
-                          className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 sm:py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wide"
-                          style={{
-                            background: 'linear-gradient(135deg, rgba(255, 215, 0, 0.9) 0%, rgba(255, 140, 0, 0.9) 100%)',
-                            color: '#1a1a1a',
-                            boxShadow: '0 8px 24px rgba(255, 215, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
-                            textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)'
-                          }}
-                        >
-                          <Trophy className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
-                          <span>最高のペア</span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="flex flex-row items-center justify-center gap-3 sm:gap-4 md:gap-6 lg:gap-12">
-                      {/* 参加者1 */}
-                      <div className="flex flex-col items-center flex-shrink-0">
-                        <div className="relative mb-3 sm:mb-4">
-                          <div
-                            className="rounded-full overflow-hidden transition-transform duration-300 group-hover:scale-105"
-                            style={{
-                              width: 'clamp(70px, 15vw, 140px)',
-                              height: 'clamp(70px, 15vw, 140px)',
-                              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25), inset 0 0 0 2px rgba(255, 255, 255, 0.3)',
-                            }}
-                          >
-                            {pair.participantImage ? (
-                              <img
-                                src={pair.participantImage}
-                                alt={pair.participantName}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div
-                                className="w-full h-full flex items-center justify-center"
-                                style={{
-                                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
-                                }}
-                              >
-                                <span
-                                  className="font-bold text-white"
-                                  style={{ fontSize: 'clamp(2rem, 5vw, 4rem)' }}
-                                >
-                                  {pair.participantName.charAt(0)}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                          {pair.isTopScore && (
-                            <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2">
-                              <Sparkles
-                                className="text-amber-400 fill-current drop-shadow-lg"
-                                style={{ width: 'clamp(20px, 3.5vw, 40px)', height: 'clamp(20px, 3.5vw, 40px)' }}
-                              />
+              {/* Top 3 Podium */}
+              {matchPairs.length > 0 && (
+                <div className="w-full flex justify-center items-end gap-4 sm:gap-8 mb-8 min-h-[400px] mt-20">
+                  {/* 2nd Place (Left) */}
+                  {matchPairs.length >= 2 && (
+                    <div
+                      className="flex flex-col items-center w-1/3 max-w-[280px]"
+                      style={{
+                        animation: 'fadeInUp 1s ease-out 3s both',
+                        opacity: 0
+                      }}
+                    >
+                      <div className="relative mb-4 group">
+                        <div className="absolute -top-12 left-1/2 -translate-x-1/2 text-4xl font-black text-slate-300 drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">2nd</div>
+                        <div className="relative z-10">
+                          <div className="flex -space-x-4 justify-center">
+                            <div className="w-24 h-24 rounded-full border-4 border-slate-300 overflow-hidden shadow-[0_0_20px_rgba(203,213,225,0.4)] bg-slate-800">
+                              {matchPairs[1].participantImage ? (
+                                <img src={matchPairs[1].participantImage} className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-white text-2xl font-bold">{matchPairs[1].participantName[0]}</div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                        <p
-                          className="font-semibold text-center max-w-[100px] sm:max-w-[120px] truncate px-1"
-                          style={{
-                            color: '#1e3a8a',
-                            fontSize: 'clamp(0.75rem, 2.5vw, 1.125rem)',
-                            textShadow: '0 1px 2px rgba(255, 255, 255, 0.3)'
-                          }}
-                        >
-                          {pair.participantName}
-                        </p>
-                      </div>
-
-                      {/* 相性度表示 */}
-                      <div className="flex flex-col items-center flex-shrink-0">
-                        <div className="relative mb-2 sm:mb-3">
-                          <div
-                            className="relative flex items-center justify-center"
-                            style={{
-                              width: 'clamp(80px, 18vw, 180px)',
-                              height: 'clamp(80px, 18vw, 180px)',
-                            }}
-                          >
-                            {/* 背景の円形グラデーション */}
-                            <div
-                              className="absolute inset-0 rounded-full"
-                              style={{
-                                background: `conic-gradient(from 0deg, rgba(255, 107, 107, 0.3) 0%, rgba(255, 159, 64, 0.3) ${pair.score}%, rgba(255, 255, 255, 0.1) ${pair.score}%)`,
-                                filter: 'blur(15px)',
-                              }}
-                            />
-                            {/* メインのハート */}
-                            <Heart
-                              className="relative text-rose-400 fill-current drop-shadow-2xl transition-all duration-300 group-hover:scale-110"
-                              style={{
-                                width: 'clamp(50px, 12vw, 120px)',
-                                height: 'clamp(50px, 12vw, 120px)',
-                                filter: 'drop-shadow(0 6px 20px rgba(255, 107, 107, 0.4))'
-                              }}
-                            />
-                            {/* パーセンテージ */}
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <span
-                                className="font-black text-white drop-shadow-2xl"
-                                style={{
-                                  fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
-                                  textShadow: '0 3px 10px rgba(0, 0, 0, 0.4)'
-                                }}
-                              >
-                                {Math.round(pair.score)}%
-                              </span>
+                            <div className="w-24 h-24 rounded-full border-4 border-slate-300 overflow-hidden shadow-[0_0_20px_rgba(203,213,225,0.4)] bg-slate-800">
+                              {matchPairs[1].matchedParticipantImage ? (
+                                <img src={matchPairs[1].matchedParticipantImage} className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-white text-2xl font-bold">{matchPairs[1].matchedParticipantName[0]}</div>
+                              )}
                             </div>
                           </div>
                         </div>
+                        <div className="absolute inset-0 bg-slate-300/20 blur-xl rounded-full -z-10"></div>
                       </div>
-
-                      {/* 参加者2 */}
-                      <div className="flex flex-col items-center flex-shrink-0">
-                        <div className="relative mb-3 sm:mb-4">
-                          <div
-                            className="rounded-full overflow-hidden transition-transform duration-300 group-hover:scale-105"
-                            style={{
-                              width: 'clamp(70px, 15vw, 140px)',
-                              height: 'clamp(70px, 15vw, 140px)',
-                              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25), inset 0 0 0 2px rgba(255, 255, 255, 0.3)',
-                            }}
-                          >
-                            {pair.matchedParticipantImage ? (
-                              <img
-                                src={pair.matchedParticipantImage}
-                                alt={pair.matchedParticipantName}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div
-                                className="w-full h-full flex items-center justify-center"
-                                style={{
-                                  background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
-                                }}
-                              >
-                                <span
-                                  className="font-bold text-white"
-                                  style={{ fontSize: 'clamp(2rem, 5vw, 4rem)' }}
-                                >
-                                  {pair.matchedParticipantName.charAt(0)}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                          {pair.isTopScore && (
-                            <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2">
-                              <Sparkles
-                                className="text-amber-400 fill-current drop-shadow-lg"
-                                style={{ width: 'clamp(20px, 3.5vw, 40px)', height: 'clamp(20px, 3.5vw, 40px)' }}
-                              />
-                            </div>
-                          )}
-                        </div>
-                        <p
-                          className="font-semibold text-center max-w-[100px] sm:max-w-[120px] truncate px-1"
-                          style={{
-                            color: '#1e3a8a',
-                            fontSize: 'clamp(0.75rem, 2.5vw, 1.125rem)',
-                            textShadow: '0 1px 2px rgba(255, 255, 255, 0.3)'
-                          }}
-                        >
-                          {pair.matchedParticipantName}
-                        </p>
+                      <div className="text-center bg-slate-900/60 backdrop-blur-md p-4 rounded-2xl border border-slate-300/30 w-full">
+                        <div className="text-3xl font-black text-slate-200 mb-1">{Math.round(matchPairs[1].score)}%</div>
+                        <div className="text-sm text-slate-300 font-bold truncate">{matchPairs[1].participantName} & {matchPairs[1].matchedParticipantName}</div>
                       </div>
+                      <div className="h-24 w-full bg-gradient-to-t from-slate-300/20 to-transparent mt-2 rounded-t-lg"></div>
                     </div>
-                  </div>
+                  )}
+
+                  {/* 1st Place (Center) */}
+                  {matchPairs.length >= 1 && (
+                    <div
+                      className="flex flex-col items-center w-1/3 max-w-[320px] z-10 -mb-4"
+                      style={{
+                        animation: 'fadeInUp 1s ease-out 6s both',
+                        opacity: 0
+                      }}
+                    >
+                      <div className="relative mb-6 group">
+
+                        <div className="absolute -top-12 left-1/2 -translate-x-1/2 text-5xl font-black text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.6)]">1st</div>
+                        <div className="relative z-10 scale-110">
+                          <div className="flex -space-x-6 justify-center">
+                            <div className="w-32 h-32 rounded-full border-4 border-yellow-400 overflow-hidden shadow-[0_0_30px_rgba(250,204,21,0.5)] bg-slate-800">
+                              {matchPairs[0].participantImage ? (
+                                <img src={matchPairs[0].participantImage} className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-white text-3xl font-bold">{matchPairs[0].participantName[0]}</div>
+                              )}
+                            </div>
+                            <div className="w-32 h-32 rounded-full border-4 border-yellow-400 overflow-hidden shadow-[0_0_30px_rgba(250,204,21,0.5)] bg-slate-800">
+                              {matchPairs[0].matchedParticipantImage ? (
+                                <img src={matchPairs[0].matchedParticipantImage} className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-white text-3xl font-bold">{matchPairs[0].matchedParticipantName[0]}</div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="absolute inset-0 bg-yellow-400/20 blur-2xl rounded-full -z-10"></div>
+                        <Sparkles className="absolute -right-8 top-0 text-yellow-200 w-8 h-8 animate-pulse" />
+                        <Sparkles className="absolute -left-8 bottom-0 text-yellow-200 w-6 h-6 animate-pulse delay-75" />
+                      </div>
+                      <div className="text-center bg-gradient-to-b from-yellow-500/20 to-yellow-900/20 backdrop-blur-md p-6 rounded-2xl border border-yellow-400/50 w-full shadow-[0_0_30px_rgba(250,204,21,0.2)]">
+                        <div className="text-5xl font-black text-yellow-300 mb-2 drop-shadow-lg">{Math.round(matchPairs[0].score)}%</div>
+                        <div className="text-lg text-yellow-100 font-bold truncate">{matchPairs[0].participantName} & {matchPairs[0].matchedParticipantName}</div>
+                      </div>
+                      <div className="h-32 w-full bg-gradient-to-t from-yellow-400/20 to-transparent mt-2 rounded-t-lg"></div>
+                    </div>
+                  )}
+
+                  {/* 3rd Place (Right) */}
+                  {matchPairs.length >= 3 && (
+                    <div
+                      className="flex flex-col items-center w-1/3 max-w-[280px]"
+                      style={{
+                        animation: 'fadeInUp 1s ease-out 1s both',
+                        opacity: 0
+                      }}
+                    >
+                      <div className="relative mb-4 group">
+                        <div className="absolute -top-12 left-1/2 -translate-x-1/2 text-4xl font-black text-orange-400 drop-shadow-[0_0_10px_rgba(251,146,60,0.5)]">3rd</div>
+                        <div className="relative z-10">
+                          <div className="flex -space-x-4 justify-center">
+                            <div className="w-24 h-24 rounded-full border-4 border-orange-400 overflow-hidden shadow-[0_0_20px_rgba(251,146,60,0.4)] bg-slate-800">
+                              {matchPairs[2].participantImage ? (
+                                <img src={matchPairs[2].participantImage} className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-white text-2xl font-bold">{matchPairs[2].participantName[0]}</div>
+                              )}
+                            </div>
+                            <div className="w-24 h-24 rounded-full border-4 border-orange-400 overflow-hidden shadow-[0_0_20px_rgba(251,146,60,0.4)] bg-slate-800">
+                              {matchPairs[2].matchedParticipantImage ? (
+                                <img src={matchPairs[2].matchedParticipantImage} className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-white text-2xl font-bold">{matchPairs[2].matchedParticipantName[0]}</div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="absolute inset-0 bg-orange-400/20 blur-xl rounded-full -z-10"></div>
+                      </div>
+                      <div className="text-center bg-slate-900/60 backdrop-blur-md p-4 rounded-2xl border border-orange-400/30 w-full">
+                        <div className="text-3xl font-black text-orange-200 mb-1">{Math.round(matchPairs[2].score)}%</div>
+                        <div className="text-sm text-orange-300 font-bold truncate">{matchPairs[2].participantName} & {matchPairs[2].matchedParticipantName}</div>
+                      </div>
+                      <div className="h-16 w-full bg-gradient-to-t from-orange-400/20 to-transparent mt-2 rounded-t-lg"></div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              )}
+
+
+            </div>
           </div>
         )}
       </div>
