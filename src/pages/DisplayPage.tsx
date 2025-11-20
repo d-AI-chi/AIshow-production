@@ -35,14 +35,13 @@ interface ParticipantSlide {
 export function DisplayPage({ eventId }: DisplayPageProps) {
   const [matchPairs, setMatchPairs] = useState<MatchPair[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [eventName, setEventName] = useState('');
-  const [matchThreshold, setMatchThreshold] = useState(85);
+  // const [eventName, setEventName] = useState('');
+  // const [matchThreshold, setMatchThreshold] = useState(85);
   const [notifications, setNotifications] = useState<AnswerNotification[]>([]);
   const processedAnswerIdsRef = useRef<Set<string>>(new Set());
   const notifiedParticipantsRef = useRef<Set<string>>(new Set());
   const [participants, setParticipants] = useState<ParticipantSlide[]>([]); // スライドショー用の参加者リスト
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0); // 現在のスライドインデックス
-  const [prevSlideIndex, setPrevSlideIndex] = useState<number | null>(null); // 前のスライドインデックス
+
   const lastResultsVisibleRef = useRef<boolean | null>(null); // 前回のresults_visibleの値
   const lastMatchThresholdRef = useRef<number | null>(null); // 前回のmatch_thresholdの値
 
@@ -102,7 +101,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
       // 通知を追加
       completedParticipants.forEach((participant) => {
         if (!participant) return;
-        
+
         const notificationId = `notification-${Date.now()}-${Math.random()}`;
         // 左右交互に表示（現在の通知の数で判定）
         setNotifications(prev => {
@@ -121,7 +120,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
 
         // 4秒後に消えるアニメーションを開始
         setTimeout(() => {
-          setNotifications(prev => prev.map(n => 
+          setNotifications(prev => prev.map(n =>
             n.id === notificationId ? { ...n, isExiting: true } : n
           ));
         }, 4000);
@@ -146,7 +145,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
     // イベントの状態をチェックする関数（デバウンス付き）
     const checkEventState = async () => {
       if (isProcessing) return;
-      
+
       try {
         isProcessing = true;
         const { data: event, error } = await supabase
@@ -167,8 +166,8 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
             lastResultsVisibleRef.current !== currentResultsVisible ||
             lastMatchThresholdRef.current !== currentMatchThreshold
           ) {
-            console.log('Event state changed (polling):', { 
-              resultsVisible: currentResultsVisible, 
+            console.log('Event state changed (polling):', {
+              resultsVisible: currentResultsVisible,
               matchThreshold: currentMatchThreshold
             });
             lastResultsVisibleRef.current = currentResultsVisible;
@@ -199,8 +198,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
           lastResultsVisibleRef.current = event.results_visible === true;
           lastMatchThresholdRef.current = event.match_threshold ? Number(event.match_threshold) : 85;
         }
-      })
-      .catch((err) => {
+      }, (err) => {
         console.error('Error in initial event state fetch:', err);
       });
 
@@ -212,7 +210,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
     // Realtimeで更新を監視
     // チャンネル名を一意にする（タイムスタンプを含める）
     const channelName = `display-${eventId}-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-    
+
     const subscription = supabase
       .channel(channelName)
       .on(
@@ -237,16 +235,16 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
         (payload) => {
           console.log('Event updated (Realtime):', payload);
           const newResultsVisible = (payload.new as any).results_visible === true;
-          const newMatchThreshold = (payload.new as any).match_threshold 
-            ? Number((payload.new as any).match_threshold) 
+          const newMatchThreshold = (payload.new as any).match_threshold
+            ? Number((payload.new as any).match_threshold)
             : 85;
           // 前回の値と比較して変更があった場合のみ更新
           if (
             lastResultsVisibleRef.current !== newResultsVisible ||
             lastMatchThresholdRef.current !== newMatchThreshold
           ) {
-            console.log('Event state changed (Realtime):', { 
-              resultsVisible: newResultsVisible, 
+            console.log('Event state changed (Realtime):', {
+              resultsVisible: newResultsVisible,
               matchThreshold: newMatchThreshold
             });
             lastResultsVisibleRef.current = newResultsVisible;
@@ -268,17 +266,17 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
           const answer = payload.new as any;
           if (answer.participant_id && !processedAnswerIdsRef.current.has(answer.id)) {
             processedAnswerIdsRef.current.add(answer.id);
-            
+
             // 参加者情報を取得
             const { data: participant } = await supabase
               .from('participants')
-              .select('name, profile_image_url, event_id')
+              .select('id, name, profile_image_url, event_id')
               .eq('id', answer.participant_id)
               .single();
 
             if (participant && participant.event_id === eventId) {
               console.log('Participant found:', participant.name);
-              
+
               // この参加者の回答数を確認
               const { data: questions } = await supabase
                 .from('questions')
@@ -297,7 +295,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                 // 既に通知済みの参加者かチェック（同じ参加者の通知は1回のみ）
                 if (!notifiedParticipantsRef.current.has(participant.id)) {
                   notifiedParticipantsRef.current.add(participant.id);
-                  
+
                   const notificationId = `notification-${Date.now()}-${Math.random()}`;
                   // 左右交互に表示（現在の通知の数で判定）
                   setNotifications(prev => {
@@ -316,7 +314,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
 
                   // 4秒後に消えるアニメーションを開始
                   setTimeout(() => {
-                    setNotifications(prev => prev.map(n => 
+                    setNotifications(prev => prev.map(n =>
                       n.id === notificationId ? { ...n, isExiting: true } : n
                     ));
                   }, 4000);
@@ -340,19 +338,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
     };
   }, [eventId]);
 
-  // スライドショーの自動切り替え
-  useEffect(() => {
-    if (participants.length === 0) return;
 
-    const interval = setInterval(() => {
-      setCurrentSlideIndex((prev) => {
-        setPrevSlideIndex(prev); // 前のスライドインデックスを保存
-        return (prev + 1) % participants.length;
-      });
-    }, 3000); // 3秒ごとに切り替え
-
-    return () => clearInterval(interval);
-  }, [participants]);
 
   const loadInitialAnswers = async () => {
     // 既存の回答IDを取得して、重複通知を防ぐ
@@ -363,7 +349,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
 
     if (answers) {
       processedAnswerIdsRef.current = new Set(answers.map(a => a.id));
-      
+
       // 既に全質問に回答した参加者を取得
       const { data: questions } = await supabase
         .from('questions')
@@ -377,7 +363,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
             .from('answers')
             .select('*', { count: 'exact', head: true })
             .eq('participant_id', participantId);
-          
+
           if (count && count >= questions.length) {
             notifiedParticipantsRef.current.add(participantId);
           }
@@ -398,11 +384,11 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
       if (eventError) throw eventError;
       if (!event) return;
 
-      setEventName(event.name || '');
-      
+      // setEventName(event.name || '');
+
       // 最新のマッチング閾値を取得（stateではなく、イベントから直接取得）
       const currentThreshold = event.match_threshold ? Number(event.match_threshold) : 85;
-      setMatchThreshold(currentThreshold);
+      // setMatchThreshold(currentThreshold);
 
 
       // 参加者一覧を取得してスライドショー用に設定
@@ -463,13 +449,13 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
 
         // 必須チェック
         if (!participant || !matchedParticipant) continue;
-        
+
         // 同じ人同士のペアを除外
         if (participant.id === matchedParticipant.id) continue;
-        
+
         // 非表示ペアを除外
         if ((result as any).is_hidden === true) continue;
-        
+
         // 閾値未満のペアを除外（最新の閾値を使用）
         const score = Number((result as any).compatibility_score);
         if (isNaN(score) || score < currentThreshold) continue;
@@ -538,7 +524,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-8 px-6 relative overflow-hidden cyber-grid">
+    <div className="h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-4 px-6 relative overflow-hidden cyber-grid flex flex-col">
       {/* 近未来的な背景要素 */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute inset-0 opacity-20" style={{
@@ -562,23 +548,23 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
         // 上下に分散して配置
         const topPositions = ['10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%'];
         const topPosition = topPositions[index % topPositions.length];
-        
+
         // アニメーションを決定
-        const slideInAnimation = notification.fromSide === 'left' 
+        const slideInAnimation = notification.fromSide === 'left'
           ? 'bubbleSlideInFromLeft 0.6s ease-out forwards'
           : 'bubbleSlideInFromRight 0.6s ease-out forwards';
-        
+
         const slideOutAnimation = notification.fromSide === 'left'
           ? 'bubbleSlideOutToRight 0.6s ease-out forwards'
           : 'bubbleSlideOutToLeft 0.6s ease-out forwards';
-        
+
         const animation = notification.isExiting ? slideOutAnimation : slideInAnimation;
-        
+
         // 位置を決定（左からか右からか）
         const positionStyle = notification.fromSide === 'left'
           ? { top: topPosition, left: '2%' }
           : { top: topPosition, right: '2%' };
-        
+
         return (
           <div
             key={notification.id}
@@ -593,7 +579,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
               boxShadow: '0 10px 40px rgba(236, 72, 153, 0.4)'
             }}>
               {/* 吹き出しのしっぽ（三角形） */}
-              <div 
+              <div
                 className="absolute"
                 style={{
                   [notification.fromSide === 'left' ? 'left' : 'right']: '-12px',
@@ -606,7 +592,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                   [notification.fromSide === 'left' ? 'borderRight' : 'borderLeft']: '12px solid white',
                 }}
               />
-              <div 
+              <div
                 className="absolute"
                 style={{
                   [notification.fromSide === 'left' ? 'left' : 'right']: '-16px',
@@ -620,7 +606,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                   zIndex: -1,
                 }}
               />
-              
+
               <div className="flex-shrink-0">
                 {notification.participantImage ? (
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-rose-500">
@@ -654,10 +640,10 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* ヘッダー */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-4 sm:gap-6 mb-6">
+        <div className="text-center mb-4 flex-shrink-0">
+          <div className="flex items-center justify-center gap-4 sm:gap-6 mb-2">
             {/* 新郎の写真（デフォルト画像を使用） */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-2xl relative" style={{
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-2xl relative" style={{
               border: '3px solid rgba(0, 255, 255, 0.6)',
               boxShadow: '0 0 20px rgba(0, 255, 255, 0.4), inset 0 0 15px rgba(0, 255, 255, 0.1)'
             }}>
@@ -685,9 +671,9 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                 background: 'radial-gradient(circle, rgba(0, 255, 255, 0.5) 0%, transparent 70%)'
               }}></div>
             </div>
-            
+
             {/* トロフィーアイコン（小さく） */}
-            <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-purple-500 rounded-full shadow-2xl transform hover:scale-110 transition-transform duration-300 relative" style={{
+            <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-purple-500 rounded-full shadow-2xl transform hover:scale-110 transition-transform duration-300 relative" style={{
               boxShadow: '0 0 20px rgba(0, 255, 255, 0.5), 0 0 40px rgba(255, 0, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.2)'
             }}>
               <Trophy className="w-8 h-8 sm:w-10 sm:h-10 text-white fill-current drop-shadow-lg" />
@@ -695,9 +681,9 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                 background: 'radial-gradient(circle, rgba(0, 255, 255, 0.5) 0%, transparent 70%)'
               }}></div>
             </div>
-            
+
             {/* 新婦の写真（デフォルト画像を使用） */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-2xl relative" style={{
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-2xl relative" style={{
               border: '3px solid rgba(255, 0, 255, 0.6)',
               boxShadow: '0 0 20px rgba(255, 0, 255, 0.4), inset 0 0 15px rgba(255, 0, 255, 0.1)'
             }}>
@@ -726,16 +712,18 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
               }}></div>
             </div>
           </div>
-          <div className="mb-2">
-            <p className="text-lg sm:text-xl font-bold mb-2 tracking-widest uppercase flex items-center justify-center gap-2" style={{
+          <div className="mb-1">
+            <p className="text-base sm:text-lg font-bold mb-1 tracking-widest uppercase flex items-center justify-center gap-2" style={{
               textShadow: '0 0 12px rgba(127, 249, 255, 0.7), 0 0 25px rgba(255, 125, 233, 0.5)',
             }}>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-sky-200" style={{
                 textShadow: '0 0 12px rgba(103, 232, 249, 0.6), 0 0 25px rgba(103, 232, 249, 0.4)'
               }}>あいしょう</span>
-              <span style={{ color: '#BF0D6E' }}>しんだん</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-300 via-pink-300 to-rose-400" style={{
+                textShadow: '0 0 25px rgba(255, 125, 233, 0.7), 0 0 45px rgba(255, 125, 233, 0.4)'
+              }}>しんだん</span>
             </p>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mb-2" style={{
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black mb-1" style={{
               letterSpacing: '0.05em'
             }}>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-blue-400" style={{
@@ -754,77 +742,37 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
 
         {/* マッチング結果 */}
         {matchPairs.length === 0 ? (
-          <div className="bg-white rounded-3xl shadow-2xl p-8 lg:p-12">
-            <div className="text-center mb-8">
-              <p className="text-xl lg:text-2xl font-bold text-gray-800 mb-2">
-                参加者のみなさん
-              </p>
-              <p className="text-base lg:text-lg text-gray-600">
-                結果は準備中です
-              </p>
-            </div>
-            {/* 参加者のプロフィール画像をスライドショー形式で表示 */}
-            {participants.length > 0 && (
-              <div className="relative w-full max-w-3xl mx-auto overflow-hidden" style={{ height: 'min(400px, 90vw, 70vh)' }}>
-                {/* 右から左へ流れるスライドショー */}
-                <div className="relative w-full h-full">
-                  {participants.map((participant, index) => {
-                    const isActive = index === currentSlideIndex;
-                    const isPrev = index === prevSlideIndex;
-                    
-                    // アクティブなスライドと前のスライドのみ表示
-                    if (!isActive && !isPrev) {
-                      return null;
-                    }
-                    
-                    // 前のスライドは左に流れていくアニメーション
-                    if (isPrev && !isActive) {
-                      return (
-                        <div
-                          key={`${participant.id}-prev-${prevSlideIndex}`}
-                          className="absolute inset-0 flex flex-col items-center justify-center z-0"
-                          style={{
-                            animation: 'slideOutToLeft 1s ease-in forwards',
-                          }}
-                          onAnimationEnd={() => {
-                            // アニメーション終了後に前のスライドをクリア
-                            if (prevSlideIndex !== null && prevSlideIndex === index) {
-                              setPrevSlideIndex(null);
-                            }
-                          }}
-                        >
-                          <div className="aspect-square rounded-full overflow-hidden border-4 border-rose-500 shadow-2xl mb-4 sm:mb-6" style={{ width: 'min(300px, 80vw)' }}>
-                            {participant.profileImage ? (
-                              <img
-                                src={participant.profileImage}
-                                alt={participant.name}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center">
-                                <span className="text-6xl sm:text-7xl lg:text-9xl font-bold text-white">
-                                  {participant.name.charAt(0)}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                          <p className="text-lg sm:text-xl lg:text-3xl font-bold text-gray-800 text-center px-2">
-                            {participant.name}
-                          </p>
-                        </div>
-                      );
-                    }
-                    
-                    // アクティブなスライドは右から入ってくるアニメーション
-                    return (
-                      <div
-                        key={`${participant.id}-${currentSlideIndex}`}
-                        className="absolute inset-0 flex flex-col items-center justify-center z-10"
-                        style={{
-                          animation: 'slideInFromRight 1s ease-out forwards, float 3s ease-in-out 1s infinite',
-                        }}
-                      >
-                        <div className="aspect-square rounded-full overflow-hidden border-4 border-rose-500 shadow-2xl mb-4 sm:mb-6" style={{ width: 'min(300px, 80vw)' }}>
+          <div className="rounded-3xl p-4 lg:p-8 flex-1 flex flex-col justify-center overflow-hidden h-full relative" style={{
+            background: 'rgba(15, 23, 42, 0.7)',
+            backdropFilter: 'blur(20px)',
+            border: '2px solid rgba(0, 255, 255, 0.2)',
+            boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(0, 255, 255, 0.1)'
+          }}>
+            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-fuchsia-500/10 to-purple-500/10 opacity-50 pointer-events-none"></div>
+            <div className="relative z-10 flex flex-col h-full">
+              <div className="text-center mb-4 flex-shrink-0">
+                <p className="text-lg lg:text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-300 mb-1" style={{
+                  textShadow: '0 0 10px rgba(0, 255, 255, 0.3)'
+                }}>
+                  参加者のみなさん
+                </p>
+                <p className="text-sm lg:text-base text-cyan-200/70">
+                  結果は準備中です
+                </p>
+              </div>
+              {/* 参加者のプロフィール画像をスライドショー形式で表示 */}
+              {participants.length > 0 && (
+                <div className="relative w-full overflow-hidden flex-1 flex items-center" style={{ maxHeight: '50vh' }}>
+                  {/* 右から左へ流れるスライドショー (Continuous scrolling) */}
+                  <div className="flex scroll-left items-center h-full">
+                    {/* ループのために要素を複製 */}
+                    {[...participants, ...participants].map((participant, index) => (
+                      <div key={`${participant.id}-${index}`} className="flex flex-col items-center mx-6 flex-shrink-0">
+                        <div className="aspect-square rounded-full overflow-hidden shadow-2xl mb-2 sm:mb-4 relative" style={{
+                          width: 'min(200px, 25vh)',
+                          border: '4px solid rgba(0, 255, 255, 0.6)',
+                          boxShadow: '0 0 30px rgba(0, 255, 255, 0.4), inset 0 0 20px rgba(0, 255, 255, 0.1)'
+                        }}>
                           {participant.profileImage ? (
                             <img
                               src={participant.profileImage}
@@ -838,39 +786,17 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                               </span>
                             </div>
                           )}
+                          <div className="absolute inset-0 rounded-full animate-pulse opacity-20" style={{ background: 'radial-gradient(circle, rgba(0, 255, 255, 0.5) 0%, transparent 70%)' }}></div>
                         </div>
-                        <p className="text-lg sm:text-xl lg:text-3xl font-bold text-gray-800 text-center px-2">
+                        <p className="text-lg sm:text-xl lg:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-fuchsia-300 text-center px-2 whitespace-nowrap" style={{ textShadow: '0 0 10px rgba(0, 255, 255, 0.3)' }}>
                           {participant.name}
                         </p>
                       </div>
-                    );
-                  })}
-                </div>
-                {/* インジケーター */}
-                <div className="mt-4 sm:mt-8 text-center relative z-20">
-                  <div className="mt-2 sm:mt-4 flex justify-center gap-2">
-                    {participants.map((_, index) => (
-                      <button
-                        key={index}
-                        onClick={() => {
-                          setPrevSlideIndex(currentSlideIndex);
-                          setCurrentSlideIndex(index);
-                        }}
-                        className={`h-2 rounded-full transition-all ${
-                          index === currentSlideIndex
-                            ? 'bg-rose-500 w-8'
-                            : 'bg-gray-300 hover:bg-gray-400 w-2'
-                        }`}
-                        aria-label={`スライド ${index + 1}`}
-                      />
                     ))}
                   </div>
-                  <p className="mt-2 sm:mt-3 text-sm sm:text-base lg:text-lg text-gray-500">
-                    {currentSlideIndex + 1} / {participants.length}
-                  </p>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-6 sm:gap-8 lg:gap-10 max-w-5xl mx-auto px-4">
@@ -883,10 +809,10 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                 }}
               >
                 {/* グラスモーフィズム背景 */}
-                <div 
+                <div
                   className="relative rounded-3xl overflow-hidden backdrop-blur-xl transition-all duration-500"
                   style={{
-                    background: pair.isTopScore 
+                    background: pair.isTopScore
                       ? 'linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 140, 0, 0.15) 100%)'
                       : 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
                     border: pair.isTopScore
@@ -898,17 +824,17 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                   }}
                 >
                   {/* 光沢効果 */}
-                  <div 
+                  <div
                     className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                     style={{
                       background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%)'
                     }}
                   />
-                  
+
                   <div className="relative z-10 p-4 sm:p-6 md:p-8 lg:p-12">
                     {pair.isTopScore && (
                       <div className="text-center mb-4 sm:mb-6">
-                        <div 
+                        <div
                           className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2 sm:py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wide"
                           style={{
                             background: 'linear-gradient(135deg, rgba(255, 215, 0, 0.9) 0%, rgba(255, 140, 0, 0.9) 100%)',
@@ -927,7 +853,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                       {/* 参加者1 */}
                       <div className="flex flex-col items-center flex-shrink-0">
                         <div className="relative mb-3 sm:mb-4">
-                          <div 
+                          <div
                             className="rounded-full overflow-hidden transition-transform duration-300 group-hover:scale-105"
                             style={{
                               width: 'clamp(70px, 15vw, 140px)',
@@ -942,13 +868,13 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <div 
+                              <div
                                 className="w-full h-full flex items-center justify-center"
                                 style={{
                                   background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
                                 }}
                               >
-                                <span 
+                                <span
                                   className="font-bold text-white"
                                   style={{ fontSize: 'clamp(2rem, 5vw, 4rem)' }}
                                 >
@@ -959,14 +885,14 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                           </div>
                           {pair.isTopScore && (
                             <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2">
-                              <Sparkles 
-                                className="text-amber-400 fill-current drop-shadow-lg" 
+                              <Sparkles
+                                className="text-amber-400 fill-current drop-shadow-lg"
                                 style={{ width: 'clamp(20px, 3.5vw, 40px)', height: 'clamp(20px, 3.5vw, 40px)' }}
                               />
                             </div>
                           )}
                         </div>
-                        <p 
+                        <p
                           className="font-semibold text-center max-w-[100px] sm:max-w-[120px] truncate px-1"
                           style={{
                             color: '#1e3a8a',
@@ -981,7 +907,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                       {/* 相性度表示 */}
                       <div className="flex flex-col items-center flex-shrink-0">
                         <div className="relative mb-2 sm:mb-3">
-                          <div 
+                          <div
                             className="relative flex items-center justify-center"
                             style={{
                               width: 'clamp(80px, 18vw, 180px)',
@@ -989,7 +915,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                             }}
                           >
                             {/* 背景の円形グラデーション */}
-                            <div 
+                            <div
                               className="absolute inset-0 rounded-full"
                               style={{
                                 background: `conic-gradient(from 0deg, rgba(255, 107, 107, 0.3) 0%, rgba(255, 159, 64, 0.3) ${pair.score}%, rgba(255, 255, 255, 0.1) ${pair.score}%)`,
@@ -997,17 +923,17 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                               }}
                             />
                             {/* メインのハート */}
-                            <Heart 
-                              className="relative text-rose-400 fill-current drop-shadow-2xl transition-all duration-300 group-hover:scale-110" 
-                              style={{ 
-                                width: 'clamp(50px, 12vw, 120px)', 
+                            <Heart
+                              className="relative text-rose-400 fill-current drop-shadow-2xl transition-all duration-300 group-hover:scale-110"
+                              style={{
+                                width: 'clamp(50px, 12vw, 120px)',
                                 height: 'clamp(50px, 12vw, 120px)',
                                 filter: 'drop-shadow(0 6px 20px rgba(255, 107, 107, 0.4))'
-                              }} 
+                              }}
                             />
                             {/* パーセンテージ */}
                             <div className="absolute inset-0 flex items-center justify-center">
-                              <span 
+                              <span
                                 className="font-black text-white drop-shadow-2xl"
                                 style={{
                                   fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
@@ -1024,7 +950,7 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                       {/* 参加者2 */}
                       <div className="flex flex-col items-center flex-shrink-0">
                         <div className="relative mb-3 sm:mb-4">
-                          <div 
+                          <div
                             className="rounded-full overflow-hidden transition-transform duration-300 group-hover:scale-105"
                             style={{
                               width: 'clamp(70px, 15vw, 140px)',
@@ -1039,13 +965,13 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <div 
+                              <div
                                 className="w-full h-full flex items-center justify-center"
                                 style={{
                                   background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
                                 }}
                               >
-                                <span 
+                                <span
                                   className="font-bold text-white"
                                   style={{ fontSize: 'clamp(2rem, 5vw, 4rem)' }}
                                 >
@@ -1056,14 +982,14 @@ export function DisplayPage({ eventId }: DisplayPageProps) {
                           </div>
                           {pair.isTopScore && (
                             <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2">
-                              <Sparkles 
-                                className="text-amber-400 fill-current drop-shadow-lg" 
+                              <Sparkles
+                                className="text-amber-400 fill-current drop-shadow-lg"
                                 style={{ width: 'clamp(20px, 3.5vw, 40px)', height: 'clamp(20px, 3.5vw, 40px)' }}
                               />
                             </div>
                           )}
                         </div>
-                        <p 
+                        <p
                           className="font-semibold text-center max-w-[100px] sm:max-w-[120px] truncate px-1"
                           style={{
                             color: '#1e3a8a',

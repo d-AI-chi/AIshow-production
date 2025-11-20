@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 interface Question {
@@ -52,12 +52,12 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
   useEffect(() => {
     if (questions.length > 0 && currentQuestionIndex < questions.length) {
       const question = questions[currentQuestionIndex];
-      
+
       // 既にこの質問が表示されているかチェック
       if (!displayedQuestionsRef.current.has(question.id)) {
         displayedQuestionsRef.current.add(question.id);
         const speaker = currentQuestionIndex % 2 === 0 ? 'groom' : 'bride';
-        
+
         // 質問メッセージを追加
         const questionMessage: ChatMessage = {
           id: `question-${question.id}`,
@@ -73,10 +73,10 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
         setChatMessages((prev) => {
           const newMessages: ChatMessage[] = [];
           let inserted = false;
-          
+
           for (let i = 0; i < prev.length; i++) {
             const msg = prev[i];
-            
+
             // 質問メッセージの場合、order_indexを比較して適切な位置に挿入
             if (msg.type === 'question' && msg.questionId) {
               const msgQuestion = questions.find((q) => q.id === msg.questionId);
@@ -88,15 +88,15 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
                 }
               }
             }
-            
+
             newMessages.push(msg);
           }
-          
+
           // 最後まで挿入されなかった場合（最後の質問の場合）
           if (!inserted) {
             newMessages.push(questionMessage);
           }
-          
+
           return newMessages;
         });
       }
@@ -118,7 +118,7 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
         options: q.options as string[],
       }));
       setQuestions(loadedQuestions);
-      
+
       // チャットメッセージと表示済み質問をリセット
       setChatMessages([]);
       displayedQuestionsRef.current.clear();
@@ -160,15 +160,15 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
 
       for (let i = 0; i < prev.length; i++) {
         const msg = prev[i];
-        
+
         // 質問メッセージを見つけたら、その直後に回答を挿入
         if (msg.type === 'question' && msg.questionId === questionId) {
           newMessages.push(msg);
           questionFound = true;
-          
+
           // 質問の直後に回答を挿入
           newMessages.push(answerMessage);
-          
+
           // 既存の回答メッセージをスキップ（削除）
           // 次の質問メッセージが見つかるまで、同じ質問の回答メッセージをスキップ
           let j = i + 1;
@@ -187,7 +187,7 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
             newMessages.push(nextMsg);
             j++;
           }
-          
+
           // 次の質問メッセージ以降を処理
           i = j - 1; // ループの最後でi++されるので-1
           continue;
@@ -205,10 +205,10 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
         // order_indexに基づいて適切な位置に挿入
         let inserted = false;
         const finalMessages: ChatMessage[] = [];
-        
+
         for (let i = 0; i < newMessages.length; i++) {
           const msg = newMessages[i];
-          
+
           // 質問メッセージの場合、order_indexを比較
           if (msg.type === 'question' && msg.questionId) {
             const msgQuestion = questions.find((q) => q.id === msg.questionId);
@@ -220,15 +220,15 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
               }
             }
           }
-          
+
           finalMessages.push(msg);
         }
-        
+
         // 最後まで挿入されなかった場合（最後の質問の場合）
         if (!inserted) {
           finalMessages.push(answerMessage);
         }
-        
+
         return finalMessages;
       }
 
@@ -239,15 +239,15 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
     setTimeout(() => {
       // 回答を保存した状態で次の未回答の質問を探す
       const updatedAnswers = { ...answers, [questionId]: optionIndex };
-      
+
       // 現在の質問のインデックスを取得
       const currentQuestionIdx = questions.findIndex((q) => q.id === questionId);
-      
+
       // 現在の質問より後の未回答の質問を探す
       const nextUnansweredIndex = questions.findIndex((q, idx) => {
         return idx > currentQuestionIdx && !updatedAnswers[q.id];
       });
-      
+
       if (nextUnansweredIndex !== -1) {
         setCurrentQuestionIndex(nextUnansweredIndex);
       } else if (currentQuestionIdx < questions.length - 1) {
@@ -335,7 +335,7 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
           textShadow: '0 0 20px rgba(0, 255, 255, 0.3), 0 0 40px rgba(255, 0, 255, 0.2)',
           letterSpacing: '0.05em'
         }}>
-          アンケート
+          かずまとなおからの質問
         </h1>
         <div className="w-full bg-slate-700/50 rounded-full h-1.5 max-w-xs mx-auto mb-2">
           <div
@@ -356,10 +356,10 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
           scrollBehavior: 'smooth',
         }}
       >
-        {chatMessages.map((message, index) => {
+        {chatMessages.map((message) => {
           const isUser = message.speaker === 'user';
           const isGroom = message.speaker === 'groom';
-          const isBride = message.speaker === 'bride';
+          // const isBride = message.speaker === 'bride';
           const isQuestion = message.type === 'question';
           const isAnswered = message.questionId && answers[message.questionId] !== undefined;
           const speakerFallbackLabel = isGroom ? 'かずま' : 'なお';
@@ -379,9 +379,8 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
                 {!isUser && (
                   <div className="flex-shrink-0">
                     <div
-                      className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden shadow-lg relative ${
-                        isGroom ? 'border-cyan-400' : 'border-fuchsia-400'
-                      }`}
+                      className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden shadow-lg relative ${isGroom ? 'border-cyan-400' : 'border-fuchsia-400'
+                        }`}
                       style={{
                         border: `2px solid ${isGroom ? 'rgba(0, 255, 255, 0.6)' : 'rgba(255, 0, 255, 0.6)'}`,
                         boxShadow: isGroom
@@ -421,17 +420,16 @@ export function SurveyPage({ eventId, participantId, onComplete }: SurveyPagePro
                     </span>
                   )}
                   <div
-                    className={`px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl ${
-                      isUser
-                        ? 'bg-gradient-to-br from-green-500 to-emerald-600 text-white rounded-br-sm cursor-pointer hover:opacity-90 active:opacity-75 transition-opacity'
-                        : isGroom
+                    className={`px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl ${isUser
+                      ? 'bg-gradient-to-br from-green-500 to-emerald-600 text-white rounded-br-sm cursor-pointer hover:opacity-90 active:opacity-75 transition-opacity'
+                      : isGroom
                         ? 'bg-gradient-to-br from-cyan-500/30 to-cyan-600/30 border border-cyan-400/30 text-cyan-100 rounded-bl-sm'
                         : 'bg-gradient-to-br from-fuchsia-500/30 to-fuchsia-600/30 border border-fuchsia-400/30 text-fuchsia-100 rounded-bl-sm'
-                    } backdrop-blur-sm shadow-lg relative`}
+                      } backdrop-blur-sm shadow-lg relative`}
                     style={{
                       animation: `bubbleIn 0.3s ease-out both`
                     }}
-                    onClick={isUser && message.questionId ? () => handleAnswerCancel(message.questionId) : undefined}
+                    onClick={isUser && message.questionId ? () => handleAnswerCancel(message.questionId!) : undefined}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm sm:text-base leading-relaxed flex-1">{message.text}</p>

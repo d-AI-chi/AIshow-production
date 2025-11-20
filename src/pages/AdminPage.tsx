@@ -45,7 +45,7 @@ type MatchResultRow = Database['public']['Tables']['match_results']['Row'];
 export function AdminPage() {
   const [eventName, setEventName] = useState('');
   const [eventId, setEventId] = useState<string | null>(null);
-const [newQuestions, setNewQuestions] = useState<Question[]>([
+  const [newQuestions, setNewQuestions] = useState<Question[]>([
     { question_text: '', options: ['', '', ''], order_index: 0 },
   ]);
   const [isCreating, setIsCreating] = useState(false);
@@ -80,7 +80,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
     optionCounts: Array<{ optionIndex: number; optionText: string; count: number }>;
     totalAnswers: number;
   }>>([]);
-  const [localIPAddress, setLocalIPAddress] = useState<string>('');
+  // const [localIPAddress, setLocalIPAddress] = useState<string>('');
 
   useEffect(() => {
     if (!eventId) return;
@@ -90,7 +90,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
     loadEventStats(eventId);
 
     const interval = setInterval(() => loadEventStats(eventId), 5000);
-      return () => clearInterval(interval);
+    return () => clearInterval(interval);
   }, [eventId]);
 
   // IPアドレスを取得（開発環境用）
@@ -103,11 +103,11 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
     const getLocalIP = async () => {
       let found = false;
       let pc: RTCPeerConnection | null = null;
-      
+
       try {
         // RTCPeerConnectionが利用可能か確認
         if (typeof RTCPeerConnection === 'undefined') {
-          setLocalIPAddress('取得できませんでした');
+          // setLocalIPAddress('取得できませんでした');
           return;
         }
 
@@ -115,12 +115,12 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
         pc = new RTCPeerConnection({
           iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
         });
-        
+
         pc.createDataChannel('');
-        
+
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
-        
+
         pc.onicecandidate = (event) => {
           if (event.candidate && !found && pc) {
             try {
@@ -128,7 +128,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
               const match = candidate.match(/([0-9]{1,3}\.){3}[0-9]{1,3}/);
               if (match && match[0] && !match[0].startsWith('127.')) {
                 found = true;
-                setLocalIPAddress(match[0]);
+                // setLocalIPAddress(match[0]);
                 if (pc) {
                   pc.close();
                   pc = null;
@@ -139,7 +139,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
             }
           }
         };
-        
+
         // タイムアウト処理
         setTimeout(() => {
           if (!found) {
@@ -151,7 +151,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
               }
               pc = null;
             }
-            setLocalIPAddress('取得できませんでした');
+            // setLocalIPAddress('取得できませんでした');
           }
         }, 3000);
       } catch (err) {
@@ -164,7 +164,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
             // エラーを無視
           }
         }
-        setLocalIPAddress('取得できませんでした');
+        // setLocalIPAddress('取得できませんでした');
       }
     };
 
@@ -243,10 +243,10 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
 
       let answersData:
         | {
-            participant_id: string;
-            question_id: string;
-            selected_option_index: number;
-          }[]
+          participant_id: string;
+          question_id: string;
+          selected_option_index: number;
+        }[]
         | null = null;
 
       if (participantIds.length > 0) {
@@ -271,7 +271,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
       }
 
       const matchData = (matchResponse.data ?? []) as MatchResultRow[];
-      
+
       console.log('Match data loaded:', matchData.length, 'records');
 
       const questionMap = new Map(
@@ -324,7 +324,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
         const answersForQuestion = answersData?.filter(
           answer => answer.question_id === question.id
         ) || [];
-        
+
         const optionCounts = question.options.map((optionText, optionIndex) => {
           const count = answersForQuestion.filter(
             answer => answer.selected_option_index === optionIndex
@@ -522,19 +522,19 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
       const accessCode = Math.random().toString(36).substring(2, 10).toUpperCase();
 
       const { data: event, error: eventError } = await (supabase.from('events') as any).insert({
-          name: eventName,
-          access_code: accessCode,
-          ends_at: endsAt.toISOString(),
-        }).select().single();
+        name: eventName,
+        access_code: accessCode,
+        ends_at: endsAt.toISOString(),
+      }).select().single();
 
       if (eventError) throw eventError;
 
       const questionRecords: Database['public']['Tables']['questions']['Insert'][] = newQuestions.map(
         (q, index) => ({
-        event_id: event.id,
-        question_text: q.question_text,
-        options: q.options,
-        order_index: index,
+          event_id: event.id,
+          question_text: q.question_text,
+          options: q.options,
+          order_index: index,
         }),
       );
 
@@ -667,8 +667,8 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
 
       // 重複を防ぐため、既に存在するレコードをチェック
       const uniqueRecords = matchRecords.filter((record, index, self) => {
-        return index === self.findIndex((r) => 
-          r.participant_id === record.participant_id && 
+        return index === self.findIndex((r) =>
+          r.participant_id === record.participant_id &&
           r.matched_participant_id === record.matched_participant_id
         );
       });
@@ -686,7 +686,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
 
       // 削除が確実に完了するまで待つ（削除が完了したことを確認）
       await new Promise(resolve => setTimeout(resolve, 200));
-      
+
       // 削除が完了したことを確認
       let retryCount = 0;
       while (retryCount < 5) {
@@ -694,7 +694,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
           .from('match_results')
           .select('*', { count: 'exact', head: true })
           .eq('event_id', eventId);
-        
+
         if (count === 0) break;
         await new Promise(resolve => setTimeout(resolve, 100));
         retryCount++;
@@ -703,10 +703,10 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
       // バッチで挿入（50件ずつ、重複チェック付き）
       const batchSize = 50;
       const insertedKeys = new Set<string>();
-      
+
       for (let i = 0; i < uniqueRecords.length; i += batchSize) {
         const batch = uniqueRecords.slice(i, i + batchSize);
-        
+
         // バッチ内の重複をチェック
         const deduplicatedBatch = batch.filter(record => {
           const key = `${record.participant_id}-${record.matched_participant_id}`;
@@ -716,9 +716,9 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
           insertedKeys.add(key);
           return true;
         });
-        
+
         if (deduplicatedBatch.length === 0) continue;
-        
+
         const { error: insertError } = await (supabase.from('match_results') as any)
           .insert(deduplicatedBatch)
           .select();
@@ -736,7 +736,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                 })
                 .eq('participant_id', record.participant_id)
                 .eq('matched_participant_id', record.matched_participant_id);
-              
+
               if (updateError && updateError.code !== '23505') {
                 console.error('Update error:', updateError);
               }
@@ -774,9 +774,9 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
     setActiveEvent(prev =>
       prev
         ? {
-            ...prev,
-            results_visible: newValue,
-          }
+          ...prev,
+          results_visible: newValue,
+        }
         : prev,
     );
   };
@@ -802,9 +802,9 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
       setActiveEvent(prev =>
         prev
           ? {
-              ...prev,
-              match_threshold: normalized,
-            }
+            ...prev,
+            match_threshold: normalized,
+          }
           : prev,
       );
 
@@ -987,9 +987,8 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                   <span className="text-xs sm:text-sm text-gray-600">結果公開状態</span>
                 </div>
                 <p
-                  className={`text-base sm:text-lg font-semibold ${
-                    resultsVisible ? 'text-green-600' : 'text-gray-700'
-                  }`}
+                  className={`text-base sm:text-lg font-semibold ${resultsVisible ? 'text-green-600' : 'text-gray-700'
+                    }`}
                 >
                   {resultsVisible ? '参加者に公開中' : '非公開'}
                 </p>
@@ -1022,9 +1021,9 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                         setActiveEvent(prev =>
                           prev
                             ? {
-                                ...prev,
-                                match_threshold: value,
-                              }
+                              ...prev,
+                              match_threshold: value,
+                            }
                             : prev,
                         );
                       }}
@@ -1079,7 +1078,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                             e.currentTarget.blur();
                           }
                         }}
-                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base font-medium"
+                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base font-medium text-gray-900"
                         placeholder="0-100"
                       />
                       <span className="text-base font-medium text-gray-700">%</span>
@@ -1109,7 +1108,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                     value={adminCode}
                     onChange={e => setAdminCode(e.target.value)}
                     placeholder="管理者コードを入力"
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   />
                   <button
                     onClick={async () => {
@@ -1145,35 +1144,34 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
             <div className="grid gap-4 md:grid-cols-2">
               <div className="bg-gray-50 rounded-xl p-6 space-y-3">
                 <h2 className="text-lg font-semibold text-gray-800">公開と再計算</h2>
-              <button
-                onClick={calculateMatches}
-                className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2"
-              >
-                <Calculator className="w-5 h-5" />
-                マッチングを計算
-              </button>
-              <button
-                onClick={toggleResultsVisibility}
-                className={`w-full font-medium py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 ${
-                  resultsVisible
+                <button
+                  onClick={calculateMatches}
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2"
+                >
+                  <Calculator className="w-5 h-5" />
+                  マッチングを計算
+                </button>
+                <button
+                  onClick={toggleResultsVisibility}
+                  className={`w-full font-medium py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 ${resultsVisible
                     ? 'bg-red-500 hover:bg-red-600 text-white'
                     : 'bg-green-500 hover:bg-green-600 text-white'
-                }`}
-              >
-                {resultsVisible ? (
-                  <>
-                    <EyeOff className="w-5 h-5" />
-                    結果を非表示にする
-                  </>
-                ) : (
-                  <>
-                    <Eye className="w-5 h-5" />
-                    結果を公開する
-                  </>
-                )}
-              </button>
+                    }`}
+                >
+                  {resultsVisible ? (
+                    <>
+                      <EyeOff className="w-5 h-5" />
+                      結果を非表示にする
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-5 h-5" />
+                      結果を公開する
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
 
             <div className="space-y-3">
               <button
@@ -1192,9 +1190,8 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                   </div>
                 </div>
                 <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-                  <span className={`text-xs sm:text-sm font-medium transition-colors ${
-                    isMatchResultsExpanded ? 'text-green-600' : 'text-gray-500'
-                  }`}>
+                  <span className={`text-xs sm:text-sm font-medium transition-colors ${isMatchResultsExpanded ? 'text-green-600' : 'text-gray-500'
+                    }`}>
                     {isMatchResultsExpanded ? '閉じる' : '開く'}
                   </span>
                   {isMatchResultsExpanded ? (
@@ -1204,7 +1201,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                   )}
                 </div>
               </button>
-              
+
               {isMatchResultsExpanded && (
                 <div className="mt-2 p-3 sm:p-4 md:p-6 bg-green-50 border-2 border-green-200 rounded-xl shadow-sm">
                   {matchPairs.length === 0 ? (
@@ -1220,97 +1217,94 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                           </p>
                         ) : (
                           filteredPairs.map(pair => (
-                        <div
-                          key={`${pair.participantId}-${pair.matchedParticipantId}`}
-                          className={`border rounded-xl p-4 space-y-2 ${
-                            pair.isHidden ? 'border-gray-300 bg-gray-50 opacity-60' : 'border-gray-200 bg-white'
-                          }`}
-                        >
-                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="flex items-center gap-3 flex-1">
-                              <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={!pair.isHidden}
-                                  onChange={async (e) => {
-                                    const newIsHidden = !e.target.checked;
-                                    try {
-                                      const { error } = await (supabase.from('match_results') as any)
-                                        .update({ is_hidden: newIsHidden })
-                                        .eq('id', pair.matchResultId);
-                                      
-                                      if (error) throw error;
-                                      
-                                      // 双方向のマッチ結果も更新
-                                      const reverseMatchResponse = await supabase
-                                        .from('match_results')
-                                        .select('id')
-                                        .eq('participant_id', pair.matchedParticipantId)
-                                        .eq('matched_participant_id', pair.participantId)
-                                        .maybeSingle();
-                                      
-                                      const reverseMatch = reverseMatchResponse.data as { id: string } | null;
-                                      if (reverseMatch?.id) {
-                                        await (supabase.from('match_results') as any)
-                                          .update({ is_hidden: newIsHidden })
-                                          .eq('id', reverseMatch.id);
-                                      }
-                                      
-                                      await refreshAdminData(eventId);
-                                    } catch (err) {
-                                      console.error('Error updating is_hidden:', err);
-                                      alert('更新に失敗しました。');
-                                    }
-                                  }}
-                                  className="w-5 h-5 text-rose-500 rounded focus:ring-rose-500 cursor-pointer"
-                                />
-                                <span className="text-sm text-gray-600 font-medium">
-                                  参加者に表示する
+                            <div
+                              key={`${pair.participantId}-${pair.matchedParticipantId}`}
+                              className={`border rounded-xl p-4 space-y-2 ${pair.isHidden ? 'border-gray-300 bg-gray-50 opacity-60' : 'border-gray-200 bg-white'
+                                }`}
+                            >
+                              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="flex items-center gap-3 flex-1">
+                                  <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={!pair.isHidden}
+                                      onChange={async (e) => {
+                                        const newIsHidden = !e.target.checked;
+                                        try {
+                                          const { error } = await (supabase.from('match_results') as any)
+                                            .update({ is_hidden: newIsHidden })
+                                            .eq('id', pair.matchResultId);
+
+                                          if (error) throw error;
+
+                                          // 双方向のマッチ結果も更新
+                                          const reverseMatchResponse = await supabase
+                                            .from('match_results')
+                                            .select('id')
+                                            .eq('participant_id', pair.matchedParticipantId)
+                                            .eq('matched_participant_id', pair.participantId)
+                                            .maybeSingle();
+
+                                          const reverseMatch = reverseMatchResponse.data as { id: string } | null;
+                                          if (reverseMatch?.id) {
+                                            await (supabase.from('match_results') as any)
+                                              .update({ is_hidden: newIsHidden })
+                                              .eq('id', reverseMatch.id);
+                                          }
+
+                                          await refreshAdminData(eventId);
+                                        } catch (err) {
+                                          console.error('Error updating is_hidden:', err);
+                                          alert('更新に失敗しました。');
+                                        }
+                                      }}
+                                      className="w-5 h-5 text-rose-500 rounded focus:ring-rose-500 cursor-pointer"
+                                    />
+                                    <span className="text-sm text-gray-600 font-medium">
+                                      参加者に表示する
+                                    </span>
+                                  </label>
+                                  <span className="text-gray-400">|</span>
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-semibold text-gray-800">
+                                      {pair.participantName}
+                                    </span>
+                                    {pair.participantGender && (
+                                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${pair.participantGender === 'male'
+                                        ? 'bg-blue-100 text-blue-700'
+                                        : pair.participantGender === 'female'
+                                          ? 'bg-red-100 text-red-700'
+                                          : 'bg-gray-100 text-gray-700'
+                                        }`}>
+                                        {pair.participantGender === 'male' ? '男' : pair.participantGender === 'female' ? '女' : 'その他'}
+                                      </span>
+                                    )}
+                                    <span className="text-gray-400">×</span>
+                                    <span className="font-semibold text-gray-800">
+                                      {pair.matchedParticipantName}
+                                    </span>
+                                    {pair.matchedParticipantGender && (
+                                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${pair.matchedParticipantGender === 'male'
+                                        ? 'bg-blue-100 text-blue-700'
+                                        : pair.matchedParticipantGender === 'female'
+                                          ? 'bg-red-100 text-red-700'
+                                          : 'bg-gray-100 text-gray-700'
+                                        }`}>
+                                        {pair.matchedParticipantGender === 'male' ? '男' : pair.matchedParticipantGender === 'female' ? '女' : 'その他'}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                                <span className="text-sm font-medium text-green-600">
+                                  {pair.score.toFixed(1)}%
                                 </span>
-                              </label>
-                              <span className="text-gray-400">|</span>
-                              <div className="flex items-center gap-2">
-                                <span className="font-semibold text-gray-800">
-                                  {pair.participantName}
-                                </span>
-                                {pair.participantGender && (
-                                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                                    pair.participantGender === 'male' 
-                                      ? 'bg-blue-100 text-blue-700' 
-                                      : pair.participantGender === 'female' 
-                                      ? 'bg-red-100 text-red-700' 
-                                      : 'bg-gray-100 text-gray-700'
-                                  }`}>
-                                    {pair.participantGender === 'male' ? '男' : pair.participantGender === 'female' ? '女' : 'その他'}
-                                  </span>
-                                )}
-                                <span className="text-gray-400">×</span>
-                                <span className="font-semibold text-gray-800">
-                                  {pair.matchedParticipantName}
-                                </span>
-                                {pair.matchedParticipantGender && (
-                                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                                    pair.matchedParticipantGender === 'male' 
-                                      ? 'bg-blue-100 text-blue-700' 
-                                      : pair.matchedParticipantGender === 'female' 
-                                      ? 'bg-red-100 text-red-700' 
-                                      : 'bg-gray-100 text-gray-700'
-                                  }`}>
-                                    {pair.matchedParticipantGender === 'male' ? '男' : pair.matchedParticipantGender === 'female' ? '女' : 'その他'}
-                                  </span>
-                                )}
                               </div>
+                              {pair.isHidden && (
+                                <p className="text-xs text-rose-500 bg-rose-50 px-3 py-1 rounded">
+                                  ⚠️ このペアは参加者に表示されません
+                                </p>
+                              )}
                             </div>
-                            <span className="text-sm font-medium text-green-600">
-                              {pair.score.toFixed(1)}%
-                            </span>
-                          </div>
-                          {pair.isHidden && (
-                            <p className="text-xs text-rose-500 bg-rose-50 px-3 py-1 rounded">
-                              ⚠️ このペアは参加者に表示されません
-                            </p>
-                          )}
-                        </div>
                           ))
                         )}
                       </div>
@@ -1337,9 +1331,8 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                   </div>
                 </div>
                 <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-                  <span className={`text-xs sm:text-sm font-medium transition-colors ${
-                    isParticipantsExpanded ? 'text-blue-600' : 'text-gray-500'
-                  }`}>
+                  <span className={`text-xs sm:text-sm font-medium transition-colors ${isParticipantsExpanded ? 'text-blue-600' : 'text-gray-500'
+                    }`}>
                     {isParticipantsExpanded ? '閉じる' : '開く'}
                   </span>
                   {isParticipantsExpanded ? (
@@ -1349,7 +1342,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                   )}
                 </div>
               </button>
-              
+
               {isParticipantsExpanded && (
                 <div className="mt-2 p-3 sm:p-4 md:p-6 bg-blue-50 border-2 border-blue-200 rounded-xl shadow-sm">
                   {participantsDetail.length === 0 ? (
@@ -1385,8 +1378,8 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                                           <div
                                             className="bg-blue-500 h-full rounded-full transition-all duration-300 flex items-center justify-end pr-2"
                                             style={{
-                                              width: stat.totalAnswers > 0 
-                                                ? `${(option.count / stat.totalAnswers) * 100}%` 
+                                              width: stat.totalAnswers > 0
+                                                ? `${(option.count / stat.totalAnswers) * 100}%`
                                                 : '0%',
                                             }}
                                           >
@@ -1426,49 +1419,48 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                         </h3>
                         <div className="space-y-4">
                           {participantsDetail.map(participant => (
-                      <div
-                        key={participant.id}
-                        className="border border-gray-200 rounded-xl p-4 space-y-3"
-                      >
-                        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex items-center gap-3">
-                            <span className="text-lg font-semibold text-gray-800">
-                              {participant.name}
-                            </span>
-                            {participant.gender && (
-                              <span className={`text-xs px-2 py-1 rounded-full font-medium ${
-                                participant.gender === 'male' 
-                                  ? 'bg-blue-100 text-blue-700' 
-                                  : participant.gender === 'female' 
-                                  ? 'bg-red-100 text-red-700' 
-                                  : 'bg-gray-100 text-gray-700'
-                              }`}>
-                                {participant.gender === 'male' ? '男' : participant.gender === 'female' ? '女' : 'その他'}
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-sm text-gray-500">
-                            登録: {new Date(participant.created_at).toLocaleString('ja-JP')}
-                          </span>
-                        </div>
-                        {participant.answers.length === 0 ? (
-                          <p className="text-sm text-gray-500">まだ回答はありません。</p>
-                        ) : (
-                          <ul className="space-y-2">
-                            {participant.answers.map(answer => (
-                              <li key={`${participant.id}-${answer.question_id}`} className="text-sm">
-                                <span className="font-medium text-gray-700">
-                                  {answer.question_text}
+                            <div
+                              key={participant.id}
+                              className="border border-gray-200 rounded-xl p-4 space-y-3"
+                            >
+                              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="flex items-center gap-3">
+                                  <span className="text-lg font-semibold text-gray-800">
+                                    {participant.name}
+                                  </span>
+                                  {participant.gender && (
+                                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${participant.gender === 'male'
+                                      ? 'bg-blue-100 text-blue-700'
+                                      : participant.gender === 'female'
+                                        ? 'bg-red-100 text-red-700'
+                                        : 'bg-gray-100 text-gray-700'
+                                      }`}>
+                                      {participant.gender === 'male' ? '男' : participant.gender === 'female' ? '女' : 'その他'}
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-sm text-gray-500">
+                                  登録: {new Date(participant.created_at).toLocaleString('ja-JP')}
                                 </span>
-                                <span className="block text-gray-600">
-                                  回答: {answer.selected_option_label}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    ))}
+                              </div>
+                              {participant.answers.length === 0 ? (
+                                <p className="text-sm text-gray-500">まだ回答はありません。</p>
+                              ) : (
+                                <ul className="space-y-2">
+                                  {participant.answers.map(answer => (
+                                    <li key={`${participant.id}-${answer.question_id}`} className="text-sm">
+                                      <span className="font-medium text-gray-700">
+                                        {answer.question_text}
+                                      </span>
+                                      <span className="block text-gray-600">
+                                        回答: {answer.selected_option_label}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </div>
@@ -1494,9 +1486,8 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                   </div>
                 </div>
                 <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-                  <span className={`text-xs sm:text-sm font-medium transition-colors ${
-                    isQuestionsExpanded ? 'text-purple-600' : 'text-gray-500'
-                  }`}>
+                  <span className={`text-xs sm:text-sm font-medium transition-colors ${isQuestionsExpanded ? 'text-purple-600' : 'text-gray-500'
+                    }`}>
                     {isQuestionsExpanded ? '閉じる' : '開く'}
                   </span>
                   {isQuestionsExpanded ? (
@@ -1506,7 +1497,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                   )}
                 </div>
               </button>
-              
+
               {isQuestionsExpanded && (
                 <div className="mt-2 p-3 sm:p-4 md:p-6 bg-purple-50 border-2 border-purple-200 rounded-xl shadow-sm">
                   {existingQuestions.length === 0 ? (
@@ -1528,7 +1519,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                                   type="text"
                                   value={editingQuestionText}
                                   onChange={(e) => setEditingQuestionText(e.target.value)}
-                                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-gray-900"
                                   placeholder="質問を入力してください"
                                 />
                               </div>
@@ -1546,7 +1537,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                                         newOptions[optionIndex] = e.target.value;
                                         setEditingQuestionOptions(newOptions);
                                       }}
-                                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-gray-900"
                                       placeholder={`選択肢 ${optionIndex + 1}`}
                                     />
                                     {editingQuestionOptions.length > 2 && (
@@ -1583,9 +1574,9 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                                           options: editingQuestionOptions.filter(opt => opt.trim() !== ''),
                                         })
                                         .eq('id', question.id);
-                                      
+
                                       if (error) throw error;
-                                      
+
                                       setEditingQuestionId(null);
                                       setEditingQuestionText('');
                                       setEditingQuestionOptions([]);
@@ -1671,7 +1662,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
               value={accessCodeInput}
               onChange={e => setAccessCodeInput(e.target.value.toUpperCase())}
               placeholder="例: ABCD1234"
-              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase"
+              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase text-gray-900"
             />
             <button
               onClick={loadExistingEvent}
@@ -1694,7 +1685,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                 type="text"
                 value={eventName}
                 onChange={(e) => setEventName(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                 placeholder="例: 太郎と花子の結婚式二次会"
               />
             </div>
@@ -1731,7 +1722,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                     type="text"
                     value={question.question_text}
                     onChange={(e) => updateQuestion(qIndex, 'question_text', e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg mb-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg mb-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                     placeholder="質問内容を入力"
                   />
 
@@ -1743,7 +1734,7 @@ const [newQuestions, setNewQuestions] = useState<Question[]>([
                         type="text"
                         value={option}
                         onChange={(e) => updateOption(qIndex, oIndex, e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                         placeholder={`選択肢 ${oIndex + 1}`}
                       />
                     ))}
